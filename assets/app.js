@@ -655,3 +655,13 @@
   $("blocoCartao").hidden = pag !== "cartao";
   desenharCats(); desenharVezes(); desenharModelos(); atualizar();
 })();
+
+/* Sinal "role para baixo": pílula no pé da tela que leva aos produtos e some ao rolar */
+(function(){ var b=document.getElementById("rolar"); if(!b) return;
+  function ver(){ var g=document.getElementById("presentes"), y=window.scrollY||0;
+    var perto = g && g.getBoundingClientRect().top < innerHeight*0.85;
+    b.classList.toggle("some", y>160 || perto); }
+  addEventListener("scroll",ver,{passive:true}); addEventListener("resize",ver); setTimeout(ver,1200);
+  b.addEventListener("click",function(e){ var g=document.getElementById("presentes"); if(!g) return; e.preventDefault();
+    g.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); b.classList.add("some"); });
+})();

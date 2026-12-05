@@ -122,7 +122,7 @@ button{cursor:pointer;background:none;border:0}
 .natal span{font-variant-numeric:tabular-nums;font-weight:600}
 
 /* Abertura */
-.hero{padding:56px 0 64px}
+.hero{padding:56px 0 64px;overflow-x:clip}
 .hero .mio{display:grid;gap:40px;align-items:center}
 .hero h1{font-family:var(--disp);font-weight:800;font-size:clamp(40px,12vw,96px);line-height:.92;letter-spacing:-.045em;text-wrap:balance}
 .hero .lead{color:var(--apoio);font-size:clamp(17px,2.2vw,20px);max-width:34ch;margin-top:22px}
@@ -618,5 +618,17 @@ footer p+p{margin-top:8px}
 </div>
 <a class="fab" id="fab" href="https://wa.me/5519998899974?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20falar%20com%20a%20loja." aria-label="Chamar a loja no WhatsApp" data-zap><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.07.89.9-2.99-.2-.31a8.2 8.2 0 1 1 6.85 3.74Zm4.5-6.13c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.17.25-.64.8-.78.96-.14.17-.29.19-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.33.08-.17.04-.31-.02-.43l-.75-1.8c-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.31 2.7 2.7 0 0 0-.85 2.02 4.7 4.7 0 0 0 .99 2.5 10.8 10.8 0 0 0 4.14 3.66c1.54.67 2.15.72 2.92.61.47-.07 1.46-.6 1.66-1.17.21-.58.21-1.07.15-1.17-.06-.1-.23-.17-.47-.29Z"/></svg></a>
 </aside>
+<a href="#presentes" class="rolar" id="rolar" aria-label="Rolar até: Veja os produtos">
+  <span>Veja os produtos</span><i aria-hidden="true"></i>
+</a>
+<style>
+.rolar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px 0 20px;border-radius:99px;background:#161618;border:2px solid #f5f5f7;color:#fff;font:800 15px/1.2 Inter,system-ui,-apple-system,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.55);transition:opacity .35s,transform .35s;animation:rolarEntra .5s .9s both}
+.rolar i{width:22px;height:22px;border-radius:50%;background:#c4161c;position:relative;flex:none}
+.rolar i::after{content:"";position:absolute;left:7px;top:5px;width:6px;height:6px;border-right:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(45deg);animation:rolarSeta 1.4s ease-in-out infinite}
+.rolar.some{animation:none;opacity:0;transform:translate(-50%,24px);pointer-events:none}
+@keyframes rolarEntra{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes rolarSeta{0%,100%{top:4px}50%{top:9px}}
+@media (prefers-reduced-motion:reduce){.rolar,.rolar i::after{animation:none}}
+</style>
 </body>
 </html>
