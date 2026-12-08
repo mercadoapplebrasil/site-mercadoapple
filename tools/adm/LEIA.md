@@ -1,0 +1,28 @@
+# Painel da loja em /adm
+
+`mercadoapplebrasil.com.br/adm` abre o painel da loja com senha. É uma página estática: as telas, as contas e os dados vão cifrados dentro do `adm/index.html` e só abrem com a senha.
+
+## Como funciona
+
+- Mesma tecnologia do `/adm` da Lotérica da Avenida: Web Crypto, chave tirada da senha com PBKDF2-SHA256 (600 000 voltas) e AES-256-GCM. A senha não fica guardada em lugar nenhum do site.
+- Uma camada a mais: o conteúdo é cifrado com uma chave pública (RSA-OAEP 3072, em `chave.json`), e só a chave privada fica presa à senha. Por isso os dados podem ser atualizados sem ninguém saber a senha.
+- Em texto aberto ficam só a tela de senha, o estilo e o d3 mínimo (`d3-mini.js`).
+- `noindex` na página, `Disallow: /adm/` no `robots.txt`, e o painel trava sozinho depois de 10 minutos em segundo plano.
+- Os números são um retrato: o topo do painel mostra de quando são, e fica laranja depois de 2 dias.
+
+## Atualizar os dados
+
+1. Fontes: copie `index.html`, `app.js`, `draw.js` e `ui.js` do painel da loja nos artefatos do Claude (tipo Data, arquivos `files/…`) para uma pasta fora do repositório, como `/tmp/adm-fonte`.
+2. Dados: para cada leitor do painel (o script lista todos), faça a mesma chamada de conector que o dataset do painel faz (`datasets/<leitor>`) e salve a resposta crua em `/tmp/adm-dados/<leitor>.json`. Google Sheets: `{"range", "values"}` com os valores formatados. Planilha do Claude: a resposta do `readCells`.
+3. `node tools/adm/montar.mjs --fonte /tmp/adm-fonte --dados /tmp/adm-dados`
+4. Confira e publique só o `adm/index.html`.
+
+Dados e fontes em texto puro nunca entram no repositório: o script recusa pastas dentro dele, e o `.gitignore` bloqueia `tools/adm/dados/` e `tools/adm/fonte/`.
+
+## Trocar a senha
+
+`SENHA_ADM='nova senha' node tools/adm/montar.mjs --nova-chave`, depois monte a página de novo (passo 3). A senha antiga deixa de abrir.
+
+## Conferir
+
+`SENHA_ADM='…' node tools/adm/montar.mjs --verificar` abre a página com a senha e confirma que uma senha errada não abre.

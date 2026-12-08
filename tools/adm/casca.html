@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Painel Loja">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="/adm/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/adm/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/adm/apple-touch-icon.png">
+<title>Painel da Loja · Mercado Apple Brasil</title>
+<script>try{var t=localStorage.getItem('mab_tema');if(t==='claro'||t==='escuro'){document.documentElement.setAttribute('data-tema',t);}}catch(e){}</script>
+<style>
+:root {
+  color-scheme: dark;
+  --color-bg: #000000;
+  --color-panel: #161618;
+  --color-fg: #f5f5f7;
+  --color-fg-muted: #a1a1a8;
+  --color-border-line: #2c2c30;
+  --color-ok: #30d158;
+  --color-bad: #ff6b61;
+  --color-warn: #ffb340;
+  --c0: #3d9bff;
+  --c1: #f2c14e;
+  --c2: #bf5af2;
+  --c3: #64d2ff;
+  --cds-text-secondary: #a1a1a8;
+  --cds-border: #3a3a40;
+  --cds-surface-popover: #202023;
+  --cds-shadow-popover: 0 10px 30px rgba(0, 0, 0, .55);
+  --cds-chart-grid: #2c2c30;
+  --cds-chart-axis: #55555c;
+  --cds-chart-muted: #3a3a40;
+  --cds-chart-reference: #a1a1a8;
+  --cds-chart-status-critical: #ff453a;
+  --cds-radius: 14px;
+  --cds-gap-sm: 8px;
+  --cds-gap-md: 12px;
+  --cds-gap-lg: 18px;
+  --cds-gap-xl: 28px;
+  --cds-pad-md: 14px;
+  --cds-pad-lg: 16px;
+  --cds-pad-xl: 22px;
+  --cds-font-size-caption: 13px;
+  --cds-font-size-body: 15px;
+  --cds-font-size-title: 22px;
+  --cds-font-size-heading: 19px;
+  --cds-font-weight-medium: 600;
+  --font-anthropic-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif;
+  --font-anthropic-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Inter, system-ui, sans-serif;
+}
+:root[data-tema='claro'] {
+  color-scheme: light;
+  --color-bg: #f5f5f7;
+  --color-panel: #ffffff;
+  --color-fg: #1d1d1f;
+  --color-fg-muted: #6e6e73;
+  --color-border-line: #dcdce1;
+  --color-ok: #1b7f37;
+  --color-bad: #d70015;
+  --color-warn: #a35200;
+  --c0: #0071e3;
+  --c1: #b07d00;
+  --c2: #8944ab;
+  --c3: #0b7f8a;
+  --cds-text-secondary: #6e6e73;
+  --cds-border: #d2d2d7;
+  --cds-surface-popover: #ffffff;
+  --cds-shadow-popover: 0 10px 30px rgba(0, 0, 0, .14);
+  --cds-chart-grid: #e8e8ed;
+  --cds-chart-axis: #a1a1a6;
+  --cds-chart-muted: #d2d2d7;
+  --cds-chart-reference: #6e6e73;
+  --cds-chart-status-critical: #d70015;
+}
+@media (min-width: 720px) {
+  :root { --cds-font-size-heading: 21px; --cds-font-size-title: 26px; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--color-bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-anthropic-sans);
+  font-size: var(--cds-font-size-body);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 32px) calc(env(safe-area-inset-left) + 16px);
+}
+button, input { font: inherit; }
+/*CSS_PAINEL*/
+.mab-app { max-width: 1120px; margin: 0 auto; min-height: 0; }
+.mab-lock { position: fixed; inset: 0; overflow-y: auto; padding: calc(env(safe-area-inset-top) + 10vh) 16px calc(env(safe-area-inset-bottom) + 24px); }
+.mab-topo-acoes { display: flex; gap: 8px; flex: none; }
+.mab-btn[disabled] { opacity: .6; cursor: progress; }
+#adm-retrato.is-velho { color: var(--color-warn); }
+.adm-oculto { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+:focus-visible { outline: 2px solid var(--c0); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class='mab-app is-locked' id='painel'>
+  <div class='mab-lock' id='acesso'>
+    <div class='mab-lock-card'>
+      <div class='mab-marca' aria-hidden='true'>MA</div>
+      <div>
+        <h2>Mercado Apple Brasil</h2>
+        <p>Painel da loja</p>
+      </div>
+      <form class='mab-form' id='form-entrar' method='post' action='#'>
+        <input class='adm-oculto' type='text' name='usuario' autocomplete='username' value='Painel da loja' tabindex='-1' aria-hidden='true'>
+        <div class='mab-campo'><label for='senha'>Senha</label><input id='senha' name='senha' type='password' autocomplete='current-password' autocapitalize='none' autocorrect='off' spellcheck='false' required></div>
+        <p class='mab-erro' id='erro' role='alert' hidden>Senha incorreta. Tente de novo.</p>
+        <button type='submit' class='mab-btn' id='entrar'>Entrar</button>
+      </form>
+      <p>Os dados ficam cifrados neste endereço. Sem a senha, não abrem.</p>
+    </div>
+  </div>
+  <div class='mab-conteudo' id='conteudo'></div>
+</div>
+<noscript><p>Ative o JavaScript pra abrir o painel.</p></noscript>
+<script>/*D3*/</script>
+<script>
+(function () {
+  'use strict';
+  var CHAVE = "__CHAVE__";
+  var COFRE = "__COFRE__";
+  var BLOQUEIO_MIN = 10;
+  var $ = function (s) { return document.querySelector(s); };
+  var painel = $('#painel'), acesso = $('#acesso'), form = $('#form-entrar'), campo = $('#senha'), erro = $('#erro'), botao = $('#entrar');
+  var aberto = false;
+
+  var b64d = function (s) {
+    var b = atob(s), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return u;
+  };
+
+  function SenhaErrada() {}
+
+  async function abrir(senha) {
+    var sub = crypto.subtle;
+    var chavePrivada;
+    try {
+      var base = await sub.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
+      var kek = await sub.deriveKey({name: 'PBKDF2', salt: b64d(CHAVE.s), iterations: CHAVE.n, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+      chavePrivada = await sub.decrypt({name: 'AES-GCM', iv: b64d(CHAVE.i)}, kek, b64d(CHAVE.c));
+    } catch (e) {
+      if (e && e.name === 'OperationError') throw new SenhaErrada();
+      throw e;
+    }
+    var priv = await sub.importKey('pkcs8', chavePrivada, {name: 'RSA-OAEP', hash: 'SHA-256'}, false, ['decrypt']);
+    var k = await sub.decrypt({name: 'RSA-OAEP'}, priv, b64d(COFRE.k));
+    var ka = await sub.importKey('raw', k, 'AES-GCM', false, ['decrypt']);
+    var claro = await sub.decrypt({name: 'AES-GCM', iv: b64d(COFRE.i)}, ka, b64d(COFRE.c));
+    return JSON.parse(new TextDecoder().decode(claro));
+  }
+
+  function falha(msg) {
+    erro.textContent = msg;
+    erro.hidden = false;
+    botao.disabled = false;
+    botao.textContent = 'Entrar';
+    campo.value = '';
+    try { campo.focus(); } catch (e) { /* ok */ }
+  }
+
+  function quando(iso) {
+    var d = new Date(iso);
+    var dia = d.toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'});
+    var hora = d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+    return {texto: 'Dados de ' + dia + ' às ' + hora, horas: (Date.now() - d.getTime()) / 36e5};
+  }
+
+  function montar(carga) {
+    var caixa = document.createElement('div');
+    caixa.innerHTML = carga.html;
+    var novo = caixa.firstElementChild;
+    if (!novo) throw new Error('Painel vazio');
+    $('#conteudo').replaceWith(novo);
+
+    var leitores = {}, calculos = {}, desenhos = {}, dados = {}, falhas = {};
+    var roda = function (nome) {
+      document.querySelectorAll('[data-draw="' + nome + '"]').forEach(function (el) {
+        try { desenhos[nome](el); } catch (e) { console.error('desenho ' + nome, e); }
+        el.classList.remove('dash-skeleton');
+      });
+    };
+    window.dash = {
+      loader: function (id, o) { leitores[id] = o; },
+      calc: function (id, o) { calculos[id] = o; },
+      data: function (id) {
+        if (id in falhas) return {status: 'error', data: [], error: falhas[id]};
+        return id in dados ? {status: 'ok', data: dados[id]} : {status: 'loading', data: []};
+      },
+      draw: function (nome, fn) {
+        if (typeof fn === 'function') desenhos[nome] = fn;
+        else if (desenhos[nome]) roda(nome);
+      },
+      colors: ['var(--c0)', 'var(--c1)', 'var(--c2)', 'var(--c3)'],
+      setLink: function (id) { try { history.replaceState(null, '', '#' + id); } catch (e) { /* ok */ } },
+      onData: function (fn) { fn(); }
+    };
+
+    carga.js.forEach(function (codigo) {
+      var s = document.createElement('script');
+      s.textContent = codigo;
+      document.body.appendChild(s);
+    });
+
+    Object.keys(carga.linhas).forEach(function (id) { dados[id] = carga.linhas[id]; });
+    var prontos = new Set(Object.keys(dados));
+    var pendentes = Object.keys(calculos);
+    for (var volta = 0; pendentes.length && volta < 40; volta++) {
+      pendentes = pendentes.filter(function (id) {
+        var c = calculos[id], entradas = c.inputs || [];
+        if (!entradas.every(function (i) { return prontos.has(i); })) return true;
+        if (entradas.some(function (i) { return i in falhas; })) falhas[id] = 'Uma das entradas falhou.';
+        else {
+          try { dados[id] = c.fn.apply(null, entradas.map(function (i) { return dados[i]; })); }
+          catch (e) { falhas[id] = String((e && e.message) || e); console.error('cálculo ' + id, e); }
+        }
+        prontos.add(id);
+        return false;
+      });
+    }
+    pendentes.forEach(function (id) { falhas[id] = 'Faltou uma entrada.'; });
+    Object.keys(desenhos).forEach(roda);
+
+    var redesenhaGraficos = function () {
+      var nomes = {};
+      document.querySelectorAll('.mab-secao:not([hidden]) .mab-chart[data-draw]').forEach(function (el) { nomes[el.getAttribute('data-draw')] = 1; });
+      Object.keys(nomes).forEach(function (n) { if (desenhos[n]) roda(n); });
+    };
+    document.querySelectorAll('.mab-aba').forEach(function (b) {
+      b.addEventListener('click', function () { requestAnimationFrame(redesenhaGraficos); });
+    });
+    var largura = window.innerWidth, espera = null;
+    window.addEventListener('resize', function () {
+      if (Math.abs(window.innerWidth - largura) < 2) return;
+      largura = window.innerWidth;
+      clearTimeout(espera);
+      espera = setTimeout(redesenhaGraficos, 200);
+    });
+
+    var retrato = $('#adm-retrato');
+    if (retrato && carga.geradoEm) {
+      var q = quando(carga.geradoEm);
+      retrato.textContent = q.horas > 48 ? q.texto + '. Peça pra atualizar.' : q.texto;
+      retrato.classList.toggle('is-velho', q.horas > 48);
+    }
+    document.querySelectorAll('[data-acao="sair"]').forEach(function (b) {
+      b.addEventListener('click', function () { location.reload(); });
+    });
+    document.querySelectorAll('[data-acao="tema"]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var raiz = document.documentElement;
+        var novoTema = raiz.getAttribute('data-tema') === 'claro' ? 'escuro' : 'claro';
+        raiz.setAttribute('data-tema', novoTema);
+        try { localStorage.setItem('mab_tema', novoTema); } catch (e) { /* ok */ }
+        var cor = document.querySelector('meta[name="theme-color"]');
+        if (cor) cor.setAttribute('content', novoTema === 'claro' ? '#f5f5f7' : '#000000');
+        redesenhaGraficos();
+      });
+    });
+
+    painel.classList.remove('is-locked');
+    acesso.hidden = true;
+    campo.value = '';
+    aberto = true;
+    window.scrollTo(0, 0);
+  }
+
+  form.addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    if (!campo.value) return;
+    erro.hidden = true;
+    botao.disabled = true;
+    botao.textContent = 'Abrindo…';
+    if (!window.crypto || !crypto.subtle) return falha('Este navegador não abre o painel. Use o Safari ou o Chrome atualizados.');
+    var carga;
+    try {
+      carga = await abrir(campo.value);
+    } catch (e) {
+      if (e instanceof SenhaErrada) return falha('Senha incorreta. Tente de novo.');
+      console.error(e);
+      return falha('A senha abriu, mas os dados não bateram com a chave. Peça pro Claude montar o painel de novo.');
+    }
+    try {
+      montar(carga);
+    } catch (e) {
+      console.error(e);
+      falha('Os dados abriram, mas o painel não montou. Peça pro Claude conferir.');
+    }
+  });
+
+  var saiu = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) saiu = Date.now();
+    else if (aberto && saiu && Date.now() - saiu > BLOQUEIO_MIN * 60000) location.reload();
+  });
+})();
+</script>
+</body>
+</html>

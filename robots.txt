@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /adm/
 
 Sitemap: https://mercadoapplebrasil.com.br/sitemap.xml

@@ -1,1 +1,4 @@
 __pycache__/
+# Painel /adm: dados e fontes em texto puro nunca entram no repositório
+tools/adm/dados/
+tools/adm/fonte/
