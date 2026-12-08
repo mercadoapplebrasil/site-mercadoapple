@@ -11,6 +11,7 @@
 //   SENHA_ADM='…' node tools/adm/montar.mjs --nova-chave   cria a chave (ou troca a senha); monte de novo depois
 //   node tools/adm/montar.mjs --fonte DIR --dados DIR        monta adm/index.html
 //   SENHA_ADM='…' node tools/adm/montar.mjs --verificar      abre adm/index.html com a senha e confere
+//   SENHA_ADM='…' node tools/adm/montar.mjs --extrair DIR    devolve as fontes do painel guardadas (cifradas) em fonte.cofre.json
 //
 // --fonte: index.html, app.js, draw.js e ui.js do painel da loja (o painel do Claude).
 // --dados: um arquivo <leitor>.json por leitor do painel, com a resposta crua do conector.
@@ -26,6 +27,7 @@ const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(AQUI, '..', '..');
 const PAGINA = path.join(RAIZ, 'adm', 'index.html');
 const ARQ_CHAVE = path.join(AQUI, 'chave.json');
+const ARQ_FONTE = path.join(AQUI, 'fonte.cofre.json');
 const VOLTAS = 600000;
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -154,6 +156,9 @@ async function montar() {
     if (!pagina.includes(marca)) throw new Error('A casca.html não tem ' + marca);
     pagina = pagina.replace(marca, () => valor);
   }
+  // Cópia cifrada das fontes, pra remontar o painel numa sessão nova (abre só com a senha).
+  const fontes = {'index.html': html, 'app.js': app, 'draw.js': draw, 'ui.js': ui};
+  fs.writeFileSync(ARQ_FONTE, JSON.stringify(await cifrar(chave.publica, {v: 1, guardadoEm: carga.geradoEm, arquivos: fontes})) + '\n');
   fs.mkdirSync(path.dirname(PAGINA), {recursive: true});
   fs.writeFileSync(PAGINA, pagina);
   console.log('Página: ' + path.relative(RAIZ, PAGINA) + ' (' + Math.round(pagina.length / 1024) + ' KB)');
@@ -167,6 +172,19 @@ async function abrirCofre(senha, CHAVE, COFRE) {
   const k = await subtle.decrypt({name: 'RSA-OAEP'}, priv, b64d(COFRE.k));
   const ka = await subtle.importKey('raw', k, 'AES-GCM', false, ['decrypt']);
   return JSON.parse(dec.decode(await subtle.decrypt({name: 'AES-GCM', iv: b64d(COFRE.i)}, ka, b64d(COFRE.c))));
+}
+
+async function extrair() {
+  const dir = opcao('--extrair');
+  const senha = process.env.SENHA_ADM || '';
+  if (!dir || !senha) throw new Error("Uso: SENHA_ADM='…' node tools/adm/montar.mjs --extrair DIR");
+  const abs = path.resolve(dir);
+  if (abs === RAIZ || abs.startsWith(RAIZ + path.sep)) throw new Error('Use uma pasta fora do repositório: ' + dir);
+  const chave = JSON.parse(fs.readFileSync(ARQ_CHAVE, 'utf8'));
+  const f = await abrirCofre(senha, chave.privada, JSON.parse(fs.readFileSync(ARQ_FONTE, 'utf8')));
+  fs.mkdirSync(abs, {recursive: true});
+  for (const [nome, texto] of Object.entries(f.arquivos)) fs.writeFileSync(path.join(abs, path.basename(nome)), texto);
+  console.log('Fontes de ' + f.guardadoEm + ' em ' + abs + ': ' + Object.keys(f.arquivos).join(', '));
 }
 
 async function verificar() {
@@ -192,6 +210,7 @@ async function verificar() {
 try {
   if (args.includes('--nova-chave')) await novaChave();
   else if (args.includes('--verificar')) await verificar();
+  else if (args.includes('--extrair')) await extrair();
   else await montar();
 } catch (e) {
   console.error('Erro: ' + e.message);

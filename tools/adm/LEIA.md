@@ -12,10 +12,12 @@
 
 ## Atualizar os dados
 
-1. Fontes: copie `index.html`, `app.js`, `draw.js` e `ui.js` do painel da loja nos artefatos do Claude (tipo Data, arquivos `files/…`) para uma pasta fora do repositório, como `/tmp/adm-fonte`.
-2. Dados: para cada leitor do painel (o script lista todos), faça a mesma chamada de conector que o dataset do painel faz (`datasets/<leitor>`) e salve a resposta crua em `/tmp/adm-dados/<leitor>.json`. Google Sheets: `{"range", "values"}` com os valores formatados. Planilha do Claude: a resposta do `readCells`.
+1. Fontes: `SENHA_ADM='…' node tools/adm/montar.mjs --extrair /tmp/adm-fonte` devolve `index.html`, `app.js`, `draw.js` e `ui.js` da cópia cifrada em `fonte.cofre.json` (regravada a cada montagem). A senha está na planilha Coisas Importantes do Vila. Estas fontes são as mais completas: o painel nos artefatos do Claude não tem as abas Portfólio, Fornecedores e Gestão antiga nem as fichas de cliente.
+2. Dados: para cada leitor do painel (o script lista todos; `precos` é a aba Preços do dia da planilha Gestão da Loja, A1:J), faça a mesma chamada de conector que o dataset do painel faz (`datasets/<leitor>`) e salve a resposta crua em `/tmp/adm-dados/<leitor>.json`. Google Sheets: `{"range", "values"}` com os valores formatados. Planilha do Claude: a resposta do `readCells`.
 3. `node tools/adm/montar.mjs --fonte /tmp/adm-fonte --dados /tmp/adm-dados`
-4. Confira e publique só o `adm/index.html`.
+4. Confira e publique o `adm/index.html` e o `tools/adm/fonte.cofre.json`.
+
+A navegação de celular (barra embaixo, lista de seções, busca de clientes) fica na `casca.html`.
 
 Dados e fontes em texto puro nunca entram no repositório: o script recusa pastas dentro dele, e o `.gitignore` bloqueia `tools/adm/dados/` e `tools/adm/fonte/`.
 
