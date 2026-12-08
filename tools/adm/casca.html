@@ -106,6 +106,35 @@ button, input { font: inherit; }
 .mab-btn[disabled] { opacity: .6; cursor: progress; }
 #adm-retrato.is-velho { color: var(--color-warn); }
 .adm-oculto { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.mab-item[hidden], .mab-ficha[hidden] { display: none; }
+.adm-secao-titulo { margin: 14px 0 12px; font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+.adm-barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px calc(env(safe-area-inset-bottom) + 6px); background: color-mix(in srgb, var(--color-panel) 86%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: 1px solid var(--color-border-line); }
+.adm-barra button { display: grid; justify-items: center; gap: 3px; padding: 6px 2px; border: 0; background: none; color: var(--color-fg-muted); font-size: 11px; font-weight: 600; cursor: pointer; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+.adm-barra button[aria-current='page'] { color: var(--c0); }
+.adm-barra button:active { background: var(--color-border-line); }
+.adm-barra svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.adm-folha { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; background: rgba(0, 0, 0, .55); }
+.adm-folha[hidden] { display: none; }
+.adm-folha-caixa { width: 100%; max-height: 86vh; overflow-y: auto; background: var(--color-panel); border-radius: 20px 20px 0 0; padding: 10px 16px calc(env(safe-area-inset-bottom) + 16px); }
+.adm-folha-topo { display: flex; justify-content: space-between; align-items: center; padding: 8px 0 6px; }
+.adm-folha-topo b { font-size: 19px; }
+.adm-folha-lista { display: grid; }
+.adm-folha-lista button { display: grid; gap: 2px; text-align: left; padding: 13px 4px; border: 0; border-top: 1px solid var(--color-border-line); background: none; color: var(--color-fg); cursor: pointer; }
+.adm-folha-lista button b { font-size: 16px; font-weight: 600; }
+.adm-folha-lista button small { color: var(--color-fg-muted); font-size: 13px; }
+.adm-folha-lista button[aria-current='page'] b { color: var(--c0); }
+.adm-busca { width: 100%; font-size: 17px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); }
+.adm-mais-itens { width: 100%; margin-top: 10px; padding: 11px; border-radius: 10px; border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); font-weight: 600; cursor: pointer; }
+.adm-senha { position: relative; }
+.adm-senha input { padding-right: 92px; }
+.adm-senha button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 7px 10px; border: 0; border-radius: 8px; background: none; color: var(--color-fg-muted); font-size: 13px; cursor: pointer; }
+@media (max-width: 719px) {
+  .mab-abas { display: none; }
+  body { padding-bottom: calc(env(safe-area-inset-bottom) + 92px); }
+  .mab-titulo { font-size: 17px; font-weight: 600; }
+}
+@media (min-width: 720px) { .adm-barra, .adm-secao-titulo { display: none; } }
+@media print { .adm-barra, .adm-folha, .adm-busca, .adm-mais-itens { display: none !important; } }
 :focus-visible { outline: 2px solid var(--c0); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 </style>
@@ -121,7 +150,7 @@ button, input { font: inherit; }
       </div>
       <form class='mab-form' id='form-entrar' method='post' action='#'>
         <input class='adm-oculto' type='text' name='usuario' autocomplete='username' value='Painel da loja' tabindex='-1' aria-hidden='true'>
-        <div class='mab-campo'><label for='senha'>Senha</label><input id='senha' name='senha' type='password' autocomplete='current-password' autocapitalize='none' autocorrect='off' spellcheck='false' required></div>
+        <div class='mab-campo'><label for='senha'>Senha</label><div class='adm-senha'><input id='senha' name='senha' type='password' autocomplete='current-password' autocapitalize='none' autocorrect='off' spellcheck='false' required><button type='button' id='ver-senha' aria-pressed='false'>Mostrar</button></div></div>
         <p class='mab-erro' id='erro' role='alert' hidden>Senha incorreta. Tente de novo.</p>
         <button type='submit' class='mab-btn' id='entrar'>Entrar</button>
       </form>
@@ -276,11 +305,154 @@ button, input { font: inherit; }
       });
     });
 
+    try { experiencia(); } catch (e) { console.error('experiência', e); }
     painel.classList.remove('is-locked');
     acesso.hidden = true;
     campo.value = '';
     aberto = true;
     window.scrollTo(0, 0);
+  }
+
+  function experiencia() {
+    var abas = [].slice.call(document.querySelectorAll('.mab-aba'));
+    var nav = document.querySelector('.mab-abas');
+    if (!abas.length || !nav) return;
+    var porId = {};
+    abas.forEach(function (b) { porId[b.getAttribute('data-aba')] = b; });
+    var sobre = {visao: 'O mês, o que resolver e a meta', vendas: 'Lista de vendas por mês', portfolio: 'O que mais sai: tipo, modelo e cor', atividades: 'Tudo que aconteceu, dia a dia',
+      clientes: 'Ficha de cada cliente', orcamentos: 'Em aberto e retornos', receber: 'A receber, entregas e estoque', despesas: 'Gastos por categoria',
+      fornecedores: 'Menor preço de cada produto', poupanca: 'Fundo da loja, metas e cotas', antiga: 'Vendas antigas, separadas', analise: 'Leituras e alertas dos números'};
+    var icones = {
+      visao: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+      vendas: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+      clientes: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+      poupanca: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+      mais: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>'
+    };
+    var curtos = {visao: 'Início', vendas: 'Vendas', clientes: 'Clientes', poupanca: 'Fundo'};
+
+    var titulo = document.createElement('h2');
+    titulo.className = 'adm-secao-titulo';
+    nav.after(titulo);
+
+    var barra = document.createElement('nav');
+    barra.className = 'adm-barra';
+    barra.setAttribute('aria-label', 'Seções principais');
+    var botoes = {};
+    ['visao', 'vendas', 'clientes', 'poupanca', 'mais'].forEach(function (id) {
+      if (id !== 'mais' && !porId[id]) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icones[id] + '</svg>';
+      var s = document.createElement('span');
+      s.textContent = id === 'mais' ? 'Mais' : curtos[id];
+      b.appendChild(s);
+      b.addEventListener('click', function () { if (id === 'mais') abreFolha(); else porId[id].click(); });
+      botoes[id] = b;
+      barra.appendChild(b);
+    });
+    document.body.appendChild(barra);
+
+    var folha = document.createElement('div');
+    folha.className = 'adm-folha';
+    folha.hidden = true;
+    folha.setAttribute('role', 'dialog');
+    folha.setAttribute('aria-modal', 'true');
+    folha.setAttribute('aria-label', 'Todas as seções');
+    var caixa = document.createElement('div');
+    caixa.className = 'adm-folha-caixa';
+    var topo = document.createElement('div');
+    topo.className = 'adm-folha-topo';
+    var tt = document.createElement('b');
+    tt.textContent = 'Todas as seções';
+    var fechar = document.createElement('button');
+    fechar.type = 'button';
+    fechar.className = 'mab-bloquear';
+    fechar.textContent = 'Fechar';
+    topo.append(tt, fechar);
+    var lista = document.createElement('div');
+    lista.className = 'adm-folha-lista';
+    var itens = {};
+    abas.forEach(function (a) {
+      var id = a.getAttribute('data-aba');
+      var b = document.createElement('button');
+      b.type = 'button';
+      var n = document.createElement('b');
+      n.textContent = a.textContent;
+      var d = document.createElement('small');
+      d.textContent = sobre[id] || '';
+      b.append(n, d);
+      b.addEventListener('click', function () { fechaFolha(); a.click(); });
+      itens[id] = b;
+      lista.appendChild(b);
+    });
+    caixa.append(topo, lista);
+    folha.appendChild(caixa);
+    document.body.appendChild(folha);
+    function abreFolha() { folha.hidden = false; try { fechar.focus(); } catch (e) { /* ok */ } }
+    function fechaFolha() { folha.hidden = true; }
+    fechar.addEventListener('click', fechaFolha);
+    folha.addEventListener('click', function (ev) { if (ev.target === folha) fechaFolha(); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') fechaFolha(); });
+
+    var marca = function (id) {
+      titulo.textContent = porId[id] ? porId[id].textContent : '';
+      Object.keys(botoes).forEach(function (k) {
+        var on = k === id || (k === 'mais' && !botoes[id]);
+        if (on) botoes[k].setAttribute('aria-current', 'page'); else botoes[k].removeAttribute('aria-current');
+      });
+      Object.keys(itens).forEach(function (k) {
+        if (k === id) itens[k].setAttribute('aria-current', 'page'); else itens[k].removeAttribute('aria-current');
+      });
+    };
+    abas.forEach(function (a) {
+      a.addEventListener('click', function () {
+        var id = a.getAttribute('data-aba');
+        marca(id);
+        window.scrollTo(0, 0);
+        try { localStorage.setItem('mab_aba', id); } catch (e) { /* ok */ }
+      });
+    });
+    var atual = document.querySelector('.mab-aba[aria-selected="true"]');
+    var inicial = atual ? atual.getAttribute('data-aba') : 'visao';
+    var ultima = null;
+    try { ultima = localStorage.getItem('mab_aba'); } catch (e) { /* ok */ }
+    if (!location.hash && ultima && porId[ultima] && ultima !== inicial) porId[ultima].click();
+    else marca(inicial);
+
+    // Pra resolver: mostra os 5 primeiros e abre o resto no toque.
+    document.querySelectorAll('#card-pendencias ul').forEach(function (ul) {
+      var lis = [].slice.call(ul.children);
+      if (lis.length <= 6) return;
+      lis.slice(5).forEach(function (li) { li.hidden = true; });
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'adm-mais-itens';
+      b.textContent = 'Ver todos os ' + lis.length;
+      b.addEventListener('click', function () {
+        var fechado = lis[5].hidden;
+        lis.slice(5).forEach(function (li) { li.hidden = !fechado; });
+        b.textContent = fechado ? 'Mostrar só os 5 primeiros' : 'Ver todos os ' + lis.length;
+      });
+      ul.after(b);
+    });
+
+    // Busca nas fichas de cliente.
+    var fichas = document.querySelector('#fichas-clientes');
+    if (fichas) {
+      var plano = function (s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+      var busca = document.createElement('input');
+      busca.type = 'search';
+      busca.className = 'adm-busca';
+      busca.placeholder = 'Buscar cliente ou produto';
+      busca.setAttribute('aria-label', 'Buscar cliente ou produto');
+      busca.setAttribute('autocomplete', 'off');
+      busca.addEventListener('input', function () {
+        var q = plano(busca.value.trim());
+        fichas.querySelectorAll('.mab-ficha').forEach(function (c) { c.hidden = !!q && plano(c.textContent).indexOf(q) < 0; });
+      });
+      fichas.before(busca);
+    }
   }
 
   form.addEventListener('submit', async function (ev) {
@@ -305,6 +477,15 @@ button, input { font: inherit; }
       falha('Os dados abriram, mas o painel não montou. Peça pro Claude conferir.');
     }
   });
+
+  var ver = $('#ver-senha');
+  if (ver) ver.addEventListener('click', function () {
+    var mostra = campo.type === 'password';
+    campo.type = mostra ? 'text' : 'password';
+    ver.textContent = mostra ? 'Ocultar' : 'Mostrar';
+    ver.setAttribute('aria-pressed', mostra ? 'true' : 'false');
+  });
+  try { campo.focus(); } catch (e) { /* ok */ }
 
   var saiu = 0;
   document.addEventListener('visibilitychange', function () {
