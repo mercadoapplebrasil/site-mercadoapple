@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loja de iPhone em Pirassununga · Mercado Apple Brasil</title>
 <meta name="description" content="iPhone, iPad, Mac, Apple Watch e AirPods novos, lacrados e com Garantia Apple, em Pirassununga. Monte seu orçamento e receba o preço do dia no WhatsApp, no Pix ou em até 21x.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#ffffff">
+<script src="tema.js"></script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://mercadoapplebrasil.com.br/">
@@ -359,6 +360,27 @@ footer p+p{margin-top:8px}
 @keyframes aoVivo{50%{transform:scale(1.35);opacity:.6}}
 @keyframes sai{40%{transform:translateY(-6px)}}
 </style>
+<style id="temaClaro">
+/* modo claro (padrão): a base da folha é o escuro, aqui só o que muda */
+html[data-tema="claro"]{color-scheme:light;--preto:#ffffff;--sup:#f5f5f7;--sup2:#e8e8ed;--linha:#d2d2d7;--texto:#1d1d1f;--apoio:#6e6e73;--azul:#0071e3;--ouro:#9a6700}
+html[data-tema="claro"] .pular,html[data-tema="claro"] .bt.branco,html[data-tema="claro"] .abas [role="tab"][aria-selected="true"],html[data-tema="claro"] .passo h3 i,html[data-tema="claro"] .card.texto:hover .cBtn,html[data-tema="claro"] .chip[aria-pressed="true"],html[data-tema="claro"] .painel .chip[aria-pressed="true"]{color:#fff}
+html[data-tema="claro"] .bt.linha{border-color:rgba(0,0,0,.22)}
+html[data-tema="claro"] .topo{background:rgba(255,255,255,.8);border-bottom-color:rgba(0,0,0,.08)}
+html[data-tema="claro"] .secao,html[data-tema="claro"] footer{border-top-color:rgba(0,0,0,.08)}
+html[data-tema="claro"] .card.escuro{color:#f5f5f7}
+html[data-tema="claro"] .card.escuro:hover .cBtn{background:#f5f5f7;border-color:#f5f5f7;color:#000}
+html[data-tema="claro"] .somBtn,html[data-tema="claro"] #rld{color:var(--texto)}
+html[data-tema="claro"] .somBtn:hover{background:rgba(0,0,0,.06)}
+html[data-tema="claro"] .musicaBt{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.12)}
+html[data-tema="claro"] .ceu{background:linear-gradient(180deg,#cfe2f5 0%,#e6f0fa 55%,#f4f8fc 100%)}
+html[data-tema="claro"] .barra{background:rgba(255,255,255,.95);box-shadow:0 10px 30px rgba(0,0,0,.16)}
+html[data-tema="claro"] .wa{box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
+html[data-tema="claro"] .fab{box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.temaBt{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-top:16px;padding:0 14px;border-radius:999px;border:1px solid var(--linha);background:transparent;color:var(--texto);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.temaBt svg{width:16px;height:16px}
+.temaBt .lua,html[data-tema="claro"] .temaBt .sol{display:none}
+html[data-tema="claro"] .temaBt .lua{display:block}
+</style>
 </head>
 <body>
 <a class="pular" href="#orcamento">Pular para o orçamento</a>
@@ -608,6 +630,7 @@ footer p+p{margin-top:8px}
   <div class="mio">
     <p>Mercado Apple Brasil, CNPJ 40.455.796/0001-91. Rua Duque de Caxias, 2032, Sala 3, Centro, Pirassununga, SP, CEP 13630-095.</p>
     <p>Somos uma loja independente. Apple, iPhone, iPad, Mac, Apple Watch e AirPods são marcas da Apple Inc. Garmin é marca da Garmin Ltd.</p>
+    <button type="button" class="temaBt" id="temaBt" aria-label="Mudar para o modo escuro"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.7 14.6A8.6 8.6 0 0 1 9.4 3.3a.6.6 0 0 0-.8-.7A9.8 9.8 0 1 0 21.4 15.4a.6.6 0 0 0-.7-.8z"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/></svg><span>Modo escuro</span></button>
   </div>
 </footer>
 
