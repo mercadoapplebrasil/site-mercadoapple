@@ -5,7 +5,7 @@
   "use strict";
 
   var FONE = "5519998899974";
-  // Natal em horário de Brasília: até 16/12 vale "peça e receba antes do Natal"; até 24/12, presente de última hora.
+  // Natal em horário de Brasília: a campanha vale até 24/12, sem prometer prazo de chegada.
   // Depois do Natal a faixa e a seção de presentes somem sozinhas.
   var NATAL_PRAZO = Date.parse("2026-12-16T23:59:59-03:00");
   var NATAL_FIM = Date.parse("2026-12-24T23:59:59-03:00");
@@ -499,27 +499,12 @@
     el.addEventListener("click", function () { Som.ligar(!Som.ligado()); marcar(); Som.toque(); });
   })();
 
-  // ---------- Natal: a faixa muda de fase sozinha (dias até 16/12, depois última hora) e some depois do Natal
+  // ---------- Natal: a faixa e a seção de presentes somem sozinhas depois de 24/12 (sem prazo nem contagem)
   (function () {
     var bar = $("natal"), tit = $("natalTit"), rel = $("natalRel"), sec = $("presentes");
     if (!bar) return;
     var f = natalFase();
     if (!f) { bar.hidden = true; if (sec) sec.hidden = true; return; }
-    if (f === 2) {
-      tit.textContent = "Presente de última hora? Chame no WhatsApp";
-      rel.textContent = "Até 24/12, com embrulho na hora";
-      bar.href = "https://wa.me/" + FONE + "?text=" + encodeURIComponent("Olá! Vim pelo site e quero um presente de Natal de última hora.");
-      if ($("natalNota")) $("natalNota").textContent = "Presente de última hora: chame no WhatsApp pra ver o que tem a pronta entrega até 24/12. Todo presente sai embrulhado, com cartão de Natal.";
-      return;
-    }
-    // Dias de calendário até 16/12, no fuso de Brasília. Não é urgente: espera o navegador ficar livre.
-    (window.requestIdleCallback || function (fn) { return setTimeout(fn, 300); })(function () {
-      try {
-        var hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
-        var dias = Math.round((Date.parse("2026-12-16") - Date.parse(hoje)) / 86400000);
-        rel.textContent = dias > 1 ? "Faltam " + dias + " dias" : dias === 1 ? "Falta 1 dia" : "Último dia";
-      } catch (e) { /* fica "Embrulho de presente grátis" */ }
-    });
   })();
 
   // ---------- Música de Natal: Jingle Bells (domínio público, 1857) em sininho, tocando sem parar.
