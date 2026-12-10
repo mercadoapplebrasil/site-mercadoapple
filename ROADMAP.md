@@ -1,18 +1,21 @@
 # Roadmap · Mercado Apple Brasil · mercadoapplebrasil.com.br
 
-Site da loja, com montador de orçamento pelo WhatsApp.
+Site da loja, com montador de orçamento pelo WhatsApp. Nunca editar o index.html direto: tools/index.src.html → python3 tools/build.py → python3 tools/check.py.
 
-Atualizado em 05/12/2026. Rotina, padrões e notificações: ver PADRAO.md no repositório Bolaoloteca.
+Atualizado em 09/12/2026. Rotina, padrões e notificações: ver PADRAO.md no repositório Bolaoloteca.
 
 ## Feito
 - [x] Montador de orçamento, Instagram, perguntas frequentes
 - [x] SEO: ElectronicsStore, FAQPage, sitemap, robots
+- [x] Search Console verificado e sitemap enviado (05/12)
+- [x] Modo claro (padrão) e escuro pelo botão do rodapé (08/12)
+- [x] Padrão dos sites (09/12): favicon.ico, ícone maskable, manifest completo, meta de app, link de pular, og/twitter completos, página de Privacidade (link no rodapé) e 404 no visual do site
+- [x] Acessibilidade conferida (axe) nos dois modos de cor, em celular e computador: sem violação (09/12)
 
 ## Próximos (em ordem)
-- [ ] Cadastrar no Google Search Console e conferir o Perfil da Empresa no Google
-- [ ] apple-touch-icon e imagem de compartilhamento na raiz
-- [ ] Revisão de UX nos dois modos de cor e no modo app (padrão dos outros sites)
-- [ ] Medição de acessos
+- [ ] Trocar a imagem de compartilhamento de Natal (img/og-natal.jpg) depois das festas
+- [ ] Conferir o Perfil da Empresa no Google
+- [ ] Medição de acessos sem cookies (decisão do Vila)
 
 ## Depois
 - [ ] Páginas por categoria (iPhone, iPad, Mac, Watch) para busca
@@ -20,6 +23,8 @@ Atualizado em 05/12/2026. Rotina, padrões e notificações: ver PADRAO.md no re
 
 ## Checklist de toda mudança
 - git pull --rebase antes de editar e antes de publicar (mais de uma sessão mexe nos sites).
-- Conferir em tela de celular, nos dois modos de cor quando o site tiver, e sem erro no console.
+- Conferir em tela de celular, nos dois modos de cor, e sem erro no console.
+- Página nova: link no rodapé quando fizer sentido e entrada no sitemap.xml. Se ela coletar ou mandar algo para fora, atualizar a Privacidade (fonte/sites/paginas_apoio.py no repositório Bolaoloteca).
 - Atualizar o lastmod do sitemap.xml quando mudar conteúdo.
 - Marcar aqui o que foi feito.
+- A Privacidade e a 404 saem de fonte/sites/paginas_apoio.py (repositório Bolaoloteca) e seguem a CSP do site: só scripts de arquivo (tema.js), nada embutido.

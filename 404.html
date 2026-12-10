@@ -2,31 +2,71 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Página não encontrada · Mercado Apple Brasil</title>
+<meta name="description" content="Página não encontrada no site Mercado Apple Brasil.">
+<meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/w/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/w/icon-192.png">
+<link rel="apple-touch-icon" href="/img/w/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="/tema.js"></script>
+
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{min-height:100vh;display:flex;align-items:center;background:#000;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:32px 20px}
-main{max-width:560px;margin:0 auto}
-img{width:64px;height:64px;border-radius:50%}
-h1{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;font-weight:800;font-size:clamp(40px,9vw,64px);line-height:.95;letter-spacing:-.04em;margin-top:28px}
-p{color:#a1a1a8;margin-top:16px;font-size:17px;line-height:1.5}
-.acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-a.bt{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:999px;font-weight:700;text-decoration:none}
-.branco{background:#f5f5f7;color:#000}.zap{background:#25d366;color:#052b14}
+:root{color-scheme:light;--bg:#ffffff;--card:#f5f5f7;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--ac:#0066cc;--hb:#ffffff;--hi:#1d1d1f;--fb:#f5f5f7;--fi:#1d1d1f;--btn:#0071e3;--btni:#ffffff;--fb-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--fd:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+html[data-tema="escuro"]{color-scheme:dark;--bg:#000000;--card:#161618;--ink:#f5f5f7;--mute:#a1a1a8;--line:#2c2c30;--ac:#3d9bff;--hb:#000000;--hi:#f5f5f7;--fb:#161618;--fi:#f5f5f7;--btn:#3d9bff;--btni:#000000}
+*{box-sizing:border-box;min-width:0}
+html{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--fb-body);overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--ac)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;width:100%;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--hb);color:var(--hi)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:16px}
+.marca{font-family:var(--fd);font-size:24px;line-height:1.1;text-decoration:none;color:var(--hi);letter-spacing:.01em}
+.marca b{font-weight:inherit;color:var(--hi);opacity:.82}
+.tbtn{width:44px;height:44px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--hi) 35%,transparent);background:transparent;color:var(--hi);display:grid;place-items:center;cursor:pointer;padding:0;font:inherit}
+.tbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tbtn .sol{display:none}html[data-tema="escuro"] .tbtn .lua{display:none}html[data-tema="escuro"] .tbtn .sol{display:block}
+.pular{position:absolute;left:12px;top:-80px;z-index:99999;background:#fff;color:#111;padding:10px 16px;border-radius:10px;font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.35)}.pular:focus{top:12px;outline:3px solid #1a73e8}
+main{flex:1;padding-block:10px 40px}
+h1{font-family:var(--fd);font-size:clamp(34px,8vw,52px);line-height:1.05;margin:18px 0 12px;font-weight:800}
+h2{font-size:21px;line-height:1.25;margin:0 0 8px;font-weight:700}
+.lead{font-size:18px;margin:0 0 6px}
+p,li{max-width:68ch}
+ul{padding-left:1.15em;margin:6px 0 0}li{margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px;margin-top:16px}
+.card p{margin:0 0 10px}.card p:last-child{margin-bottom:0}
+.mute{color:var(--mute);font-size:14px}
+footer{background:var(--fb);color:var(--fi);padding-block:22px}
+footer p{margin:0 0 8px;font-size:15px;max-width:74ch}
+footer a{color:var(--fi);font-weight:600}
+.ftema{margin-top:10px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--fi) 40%,transparent);background:transparent;color:var(--fi);font:600 15px var(--fb-body);cursor:pointer}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--btn);color:var(--btni);font-weight:700;text-decoration:none}.btn.s{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<main>
-  <img src="/img/w/logo-96.png" alt="" width="64" height="64">
-  <h1>Essa página não existe.</h1>
-  <p>O endereço pode ter mudado. Volte pro início ou chame a loja no WhatsApp.</p>
-  <div class="acoes">
-    <a class="bt branco" href="/">Ir pro início</a>
-    <a class="bt zap" href="https://wa.me/5519998899974?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20falar%20com%20a%20loja.">Chamar no WhatsApp</a>
-  </div>
-</main>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header><div class="wrap top">
+  <a class="marca" href="/" aria-label="Mercado Apple Brasil, página inicial">Mercado Apple <b>Brasil</b></a>
+  
+</div></header>
+<main id="conteudo"><div class="wrap">
+<h1>Essa página não existe</h1>
+<p class="lead">O endereço pode ter mudado. Volte pro início ou chame a loja no WhatsApp.</p>
+<div class="acoes"><a class="btn" href="/">Ir pro início</a><a class="btn s" href="https://wa.me/5519998899974?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20falar%20com%20a%20loja.">Chamar no WhatsApp</a></div>
+</div></main>
+<footer><div class="wrap">
+  <p><a href="/">Página inicial</a> · <a href="/privacidade/">Privacidade</a></p>
+  <button type="button" class="ftema" id="temaBt" aria-label="Mudar para o modo escuro"><span>Modo escuro</span></button>
+</div></footer>
+
 </body>
 </html>

@@ -28,7 +28,7 @@ for nome in ("index.html", "404.html"):
     for r in refs:
         if re.match(r"^(https?:|mailto:|tel:|data:)", r):
             continue
-        if not os.path.isfile(os.path.join(RAIZ, r.lstrip("/") or "index.html")):
+        if not os.path.isfile(os.path.join(RAIZ, (r.lstrip("/") + ("index.html" if r.endswith("/") else "")) or "index.html")):
             erros.append(f"{nome}: arquivo não existe: {r}")
 
 ids = re.findall(r'\sid="([^"]+)"', pagina)
