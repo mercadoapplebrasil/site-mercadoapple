@@ -11,10 +11,12 @@ Atualizado em 09/12/2026. Rotina, padrões e notificações: ver PADRAO.md no re
 - [x] Modo claro (padrão) e escuro pelo botão do rodapé (08/12)
 - [x] Padrão dos sites (09/12): favicon.ico, ícone maskable, manifest completo, meta de app, link de pular, og/twitter completos, página de Privacidade (link no rodapé) e 404 no visual do site
 - [x] Acessibilidade conferida (axe) nos dois modos de cor, em celular e computador: sem violação (09/12)
+- [x] Link pra loja irmã Mercado X Brasil (mercadoxbrasil.com.br) no rodapé: "Procurando outras marcas?" (09/12)
 
 ## Próximos (em ordem)
 - [ ] Trocar a imagem de compartilhamento de Natal (img/og-natal.jpg) depois das festas
 - [ ] Conferir o Perfil da Empresa no Google
+- [ ] Privacidade: dizer que o pedido em montagem e a escolha de som ficam salvos no aparelho e citar o link da Mercado X (texto no paginas_apoio.py do Bolaoloteca)
 - [ ] Medição de acessos sem cookies (decisão do Vila)
 
 ## Depois
