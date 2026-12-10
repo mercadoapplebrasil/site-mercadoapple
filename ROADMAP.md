@@ -15,6 +15,7 @@ Atualizado em 09/12/2026. Rotina, padrões e notificações: ver PADRAO.md no re
 - [x] Garmin saiu do site (montador, vitrine e dados pro Google): a Mercado Apple fica só com Apple, e Garmin passa pra Mercado X (09/12)
 - [x] Kit de identidade visual (09/12) no Drive › DESENVOLVEDOR › SITES › Mercado Apple Brasil (os originais do selo seguem em "Logos e mascote")
 - [x] Rodapé menor (09/12), com o link da loja irmã
+- [x] **Versão 1.0 (10/12/2026): lançamento público.** O número da versão fica no rodapé; mudança grande daqui pra frente vira 1.1, 1.2…
 
 ## Próximos (em ordem)
 - [ ] Trocar a imagem de compartilhamento de Natal (img/og-natal.jpg) depois das festas
