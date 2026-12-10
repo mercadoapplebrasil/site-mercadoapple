@@ -12,6 +12,7 @@ Atualizado em 09/12/2026. Rotina, padrões e notificações: ver PADRAO.md no re
 - [x] Padrão dos sites (09/12): favicon.ico, ícone maskable, manifest completo, meta de app, link de pular, og/twitter completos, página de Privacidade (link no rodapé) e 404 no visual do site
 - [x] Acessibilidade conferida (axe) nos dois modos de cor, em celular e computador: sem violação (09/12)
 - [x] Link pra loja irmã Mercado X Brasil (mercadoxbrasil.com.br) no rodapé: "Procurando outras marcas?" (09/12)
+- [x] Garmin saiu do site (montador, vitrine e dados pro Google): a Mercado Apple fica só com Apple, e Garmin passa pra Mercado X (09/12)
 
 ## Próximos (em ordem)
 - [ ] Trocar a imagem de compartilhamento de Natal (img/og-natal.jpg) depois das festas

@@ -126,12 +126,6 @@
       { n: "Apple Watch seminovo" }, { n: "Ainda não sei, quero ajuda", ajuda: true }] },
     { id: "airpods", nome: "AirPods", desc: "AirPods, Pro e Max", pergunta: "Qual AirPods você quer?", modelos: [
       { n: "AirPods 4" }, { n: "AirPods 5" }, { n: "AirPods Pro 3" }, { n: "AirPods Max" }] },
-    { id: "garmin", nome: "Garmin", desc: "Forerunner, Venu, Instinct e Fenix", pergunta: "Qual Garmin você quer?", opRot: "qual versão?", modelos: [
-      { n: "Forerunner 55" }, { n: "Forerunner 165", ops: ["Normal", "Music"] }, { n: "Forerunner 170", ops: ["Normal", "Music"] },
-      { n: "Forerunner 265", ops: ["265 (46mm)", "265S (42mm)"] }, { n: "Forerunner 570", ops: ["42mm", "47mm"] },
-      { n: "Forerunner 965" }, { n: "Forerunner 970" }, { n: "Vivoactive 6" }, { n: "Venu 4", ops: ["41mm", "45mm"] },
-      { n: "Instinct 3", ops: ["Solar", "AMOLED"] }, { n: "Fenix 8", ops: ["43mm", "47mm", "51mm"] },
-      { n: "Ainda não sei, quero ajuda", ajuda: true }] },
     { id: "mais", nome: "Acessórios", desc: "Carregador, cabo, capinha e mais", pergunta: "O que você precisa?", opRot: "qual?", modelos: [
       { n: "Carregador USB-C" }, { n: "Cabo", ops: ["USB-C para USB-C", "USB-C para Lightning"] }, { n: "Capinha" }, { n: "Película" }, { n: "AirTag" },
       { n: "Magic Mouse" }, { n: "Magic Keyboard" }, { n: "Troca de bateria ou tela" }] }

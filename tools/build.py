@@ -33,12 +33,11 @@ VITRINE = [
     ("mac", "MacBook Neo", "O MacBook mais em conta", "macbook-neo", "#f5f5f5", "claro", "cover-top", ("mac", 'MacBook Neo 13"')),
     ("mac", "MacBook Pro", "14 e 16 polegadas, chips M5", "macbook-pro", "#000000", "escuro", "contain", ("mac", None)),
     ("mac", "Mac mini", "Pequeno e potente", "mac-mini-m6", "#f8f7f3", "claro", "contain", ("mac", "Mac mini")),
-    ("mais", "Relógios Garmin", "Forerunner, Venu, Vivoactive, Instinct e Fenix", None, None, "texto", None, ("garmin", None)),
     ("mais", "Acessórios", "Carregador, cabo, capinha, película e AirTag", None, None, "texto", None, ("mais", None)),
     ("mais", "Seminovos", "iPhone seminovo com 90 dias de garantia da loja", None, None, "texto", None, ("iphone", "iPhone seminovo")),
 ]
 
-ABAS = [("iphone", "iPhone"), ("watch", "Apple Watch"), ("airpods", "AirPods"), ("ipad", "iPad"), ("mac", "Mac"), ("mais", "Garmin e mais")]
+ABAS = [("iphone", "iPhone"), ("watch", "Apple Watch"), ("airpods", "AirPods"), ("ipad", "iPad"), ("mac", "Mac"), ("mais", "Acessórios e mais")]
 
 
 # Natal: pra quem é o presente, o que sugerir e a mensagem que abre no WhatsApp
