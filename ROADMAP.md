@@ -13,6 +13,8 @@ Atualizado em 09/12/2026. Rotina, padrões e notificações: ver PADRAO.md no re
 - [x] Acessibilidade conferida (axe) nos dois modos de cor, em celular e computador: sem violação (09/12)
 - [x] Link pra loja irmã Mercado X Brasil (mercadoxbrasil.com.br) no rodapé: "Procurando outras marcas?" (09/12)
 - [x] Garmin saiu do site (montador, vitrine e dados pro Google): a Mercado Apple fica só com Apple, e Garmin passa pra Mercado X (09/12)
+- [x] Kit de identidade visual (09/12) no Drive › DESENVOLVEDOR › SITES › Mercado Apple Brasil (os originais do selo seguem em "Logos e mascote")
+- [x] Rodapé menor (09/12), com o link da loja irmã
 
 ## Próximos (em ordem)
 - [ ] Trocar a imagem de compartilhamento de Natal (img/og-natal.jpg) depois das festas
