@@ -416,6 +416,15 @@ button, input { font: inherit; }
       mb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;display:block"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
       mb.addEventListener('click', abreFolha);
       sair.after(mb);
+      /* botão de atualizar (no app da Tela de Início a página não atualiza sozinha) */
+      var rb = document.createElement('button');
+      rb.type = 'button';
+      rb.className = sair.className;
+      rb.title = 'Atualizar';
+      rb.setAttribute('aria-label', 'Atualizar a página');
+      rb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+      rb.addEventListener('click', function () { location.reload(); });
+      sair.after(rb);
     }
     folha.addEventListener('click', function (ev) { if (ev.target === folha) fechaFolha(); });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') fechaFolha(); });
