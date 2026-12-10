@@ -5,6 +5,7 @@ Site da loja, com montador de orçamento pelo WhatsApp. Nunca editar o index.htm
 Atualizado em 09/12/2026. Rotina, padrões e notificações: ver PADRAO.md no repositório Bolaoloteca.
 
 ## Feito
+- [x] Notificações (10/12): sino no topo (painel em /notificacoes.js); novidade da loja é mandada à mão pelo aviso.json
 - [x] Montador de orçamento, Instagram, perguntas frequentes
 - [x] SEO: ElectronicsStore, FAQPage, sitemap, robots
 - [x] Search Console verificado e sitemap enviado (05/12)
