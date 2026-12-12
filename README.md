@@ -16,3 +16,12 @@ Nunca edite o `index.html` nem o `assets/app.<hash>.js` na mão: o build escreve
 - O nome do JavaScript muda quando o conteúdo muda, então ninguém fica com versão velha em cache.
 - A página só aceita script e conexão do próprio site (Content-Security-Policy).
 - Campanhas com data (Natal) ligam e desligam sozinhas pelo relógio de Brasília.
+
+## Carrossel "Todos os iPhones que a gente vende" (12/12/2026)
+
+- Seção `#iphones`, logo depois da vitrine. Um card por modelo, do mais novo ao mais antigo; o botão "Quero este" abre o modelo no montador.
+- A lista é `MODELOS` em `tools/build.py`. O nome tem de ser igual ao do montador (`assets/app.js`).
+- Foto de cada modelo: `img/mod-<modelo>.webp` (o modelo em todas as cores, da página "Identificar o modelo do iPhone" do Suporte da Apple). O build cria sozinho `img/w/mod-<modelo>-480.webp` e `img/mod-<modelo>.jpg`.
+- Modelo novo: pôr a foto em `img/` com esse nome, acrescentar o nome em `MODELOS` e rodar o build.
+- No celular desliza com o dedo; no computador tem setas. Ele anda sozinho devagar até o primeiro toque (e não anda com "reduzir movimento" ligado).
+- As fotos originais de todos os modelos estão no Drive, pasta "iPhones - fotos de todos os modelos (Suporte Apple)".

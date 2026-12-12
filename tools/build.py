@@ -48,6 +48,50 @@ PRESENTES = [
     ("Pro amor", "AirPods Pro 3, Apple Watch ou iPhone", "um presente de Natal pro meu amor"),
     ("Amigo secreto", "Capinha, cabo ou carregador original", "um presente de amigo secreto"),
 ]
+# Carrossel "Todos os iPhones" (12/12/2026, pedido do Vila): um card por modelo que a loja vende, do mais novo ao mais antigo.
+# O nome tem de ser igual ao do montador (assets/app.js). A foto é img/mod-<slug>.webp (foto do modelo em todas as cores,
+# da página "Identificar o modelo do iPhone" do Suporte da Apple); o build gera a versão de 480 px e o JPG de reserva.
+MODELOS = [
+    "iPhone Duo", "iPhone 18 Pro Max", "iPhone 18 Pro", "iPhone 17e", "iPhone 17 Pro Max", "iPhone 17 Pro", "iPhone 17", "iPhone Air",
+    "iPhone 16e", "iPhone 16 Pro Max", "iPhone 16 Pro", "iPhone 16 Plus", "iPhone 16", "iPhone 15 Pro Max", "iPhone 15 Pro", "iPhone 15 Plus",
+    "iPhone 15", "iPhone 14 Pro Max", "iPhone 14 Pro", "iPhone 14 Plus", "iPhone 14", "iPhone SE (3ª geração)", "iPhone 13 Pro Max",
+    "iPhone 13 Pro", "iPhone 13", "iPhone 13 mini", "iPhone 12 Pro Max", "iPhone 12 Pro", "iPhone 12", "iPhone 12 mini",
+    "iPhone 11 Pro Max", "iPhone 11 Pro", "iPhone 11",
+]
+
+
+def slug_modelo(nome):
+    import re, unicodedata
+    s = unicodedata.normalize("NFD", nome.lower())
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn").replace("ª", "").replace("º", "")
+    return "mod-" + re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def modelos():
+    cards = []
+    for i, nome in enumerate(MODELOS):
+        s = slug_modelo(nome)
+        orig = os.path.join(RAIZ, "img", s + ".webp")
+        im = Image.open(orig)
+        w, h = im.size
+        p480, jpg = os.path.join(RAIZ, "img", "w", s + "-480.webp"), os.path.join(RAIZ, "img", s + ".jpg")
+        if not os.path.exists(p480):
+            im.resize((480, round(h * 480 / w)), Image.LANCZOS).save(p480, "WEBP", quality=82, method=6)
+        if not os.path.exists(jpg):
+            fundo = Image.new("RGB", im.size, "#ffffff")
+            fundo.paste(im.convert("RGBA"), mask=im.convert("RGBA").split()[3])
+            fundo.save(jpg, "JPEG", quality=80, optimize=True, progressive=True)
+        cards.append(
+            f'<article class="mod"><div class="modFoto"><picture><source type="image/webp" srcset="img/w/{s}-480.webp 480w, img/{s}.webp {w}w" '
+            f'sizes="(min-width: 700px) 230px, 62vw"><img src="img/{s}.jpg" alt="" width="{w}" height="{h}" loading="lazy" decoding="async"></picture></div>'
+            f'<h3>{esc(nome)}</h3><button type="button" class="cBtn" data-cat="iphone" data-m="{esc(nome)}">Quero este</button></article>')
+    return ('<div class="carro" id="carro"><button type="button" class="carBt ant" aria-label="Modelos anteriores" hidden>'
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'
+            f'<div class="carTrilho" id="carTrilho" tabindex="0" role="group" aria-label="Modelos de iPhone, {len(MODELOS)} no total">{"".join(cards)}</div>'
+            '<button type="button" class="carBt prox" aria-label="Próximos modelos" hidden>'
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>')
+
+
 LACO = ('<svg class="laco" viewBox="0 0 48 46" aria-hidden="true">'
         '<path d="M22 22 14 43M26 22l8 21" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/>'
         '<path d="M24 21C14 5 2 7 4 17s14 8 20 4Zm0 0C34 5 46 7 44 17s-14 8-20 4Z" fill="#f2c14e" stroke="#000" stroke-width="2"/>'
@@ -137,7 +181,7 @@ def enxugar_css(pagina):
 
 def main():
     src = open(os.path.join(RAIZ, "tools", "index.src.html"), encoding="utf-8").read()
-    out = src.replace("<!--VITRINE-->", vitrine()).replace("<!--PRESENTES-->", presentes())
+    out = src.replace("<!--VITRINE-->", vitrine()).replace("<!--PRESENTES-->", presentes()).replace("<!--MODELOS-->", modelos())
     out = out.replace('<script src="assets/app.js" defer></script><!--APPJS-->', f'<script src="{empacotar_js()}" defer></script>')
     out = enxugar_css(out)
     open(os.path.join(RAIZ, "index.html"), "w", encoding="utf-8").write(out)

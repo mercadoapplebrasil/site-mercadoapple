@@ -468,6 +468,26 @@
       if (j > -1) { e.preventDefault(); abrirAba(abas[j], true); }
     });
   });
+  /* carrossel "Todos os iPhones": setas no computador e passeio automático devagar, que para no primeiro toque */
+  (function () {
+    var tr = $("carTrilho"), box = $("carro"); if (!tr || !box) return;
+    var ant = box.querySelector(".ant"), prox = box.querySelector(".prox"), auto = null, parou = false;
+    function passo() { var c = tr.querySelector(".mod"); return c ? (c.getBoundingClientRect().width + 12) * (window.innerWidth >= 700 ? 3 : 1) : 240; }
+    function fim() { return tr.scrollLeft + tr.clientWidth >= tr.scrollWidth - 4; }
+    function setas() { if (ant) ant.hidden = tr.scrollLeft < 8; if (prox) prox.hidden = fim(); }
+    function anda(d) { tr.scrollBy({ left: d * passo(), behavior: "smooth" }); }
+    function para() { parou = true; if (auto) { clearInterval(auto); auto = null; } }
+    if (ant) ant.addEventListener("click", function () { para(); anda(-1); });
+    if (prox) prox.addEventListener("click", function () { para(); anda(1); });
+    tr.addEventListener("scroll", setas, { passive: true }); window.addEventListener("resize", setas); setas();
+    ["pointerdown", "touchstart", "wheel", "keydown", "focusin"].forEach(function (e) { tr.addEventListener(e, para, { passive: true }); });
+    var calmo = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!calmo && "IntersectionObserver" in window) new IntersectionObserver(function (es) {
+      if (parou) return;
+      if (es[0].isIntersecting) { if (!auto) auto = setInterval(function () { if (fim()) tr.scrollTo({ left: 0, behavior: "smooth" }); else tr.scrollBy({ left: tr.querySelector(".mod").getBoundingClientRect().width + 12, behavior: "smooth" }); }, 3200); }
+      else if (auto) { clearInterval(auto); auto = null; }
+    }, { threshold: .5 }).observe(tr);
+  })();
   var engolir = false; // primeiro toque da visita num presente do céu: só liga a música
   [].forEach.call(document.querySelectorAll(".cBtn, .presenteProd"), function (b) {
     b.addEventListener("click", function () {
