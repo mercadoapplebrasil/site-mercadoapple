@@ -25,3 +25,4 @@ Nunca edite o `index.html` nem o `assets/app.<hash>.js` na mão: o build escreve
 - Modelo novo: pôr a foto em `img/` com esse nome, acrescentar o nome em `MODELOS` e rodar o build.
 - No celular desliza com o dedo; no computador tem setas. Ele anda sozinho devagar até o primeiro toque (e não anda com "reduzir movimento" ligado).
 - As fotos originais de todos os modelos estão no Drive, pasta "iPhones - fotos de todos os modelos (Suporte Apple)".
+- 12/12/2026: mesma coisa para iPad, na seção `#ipads` ("Todos os iPads que a gente vende"). A lista é `IPADS` em `tools/build.py` (nome do montador + arquivo da foto). O "iPad mini" usa a foto do mini mais novo (A20 Pro). As fotos originais de todos os iPads estão no Drive, pasta "iPads - fotos de todos os modelos (Suporte Apple)".

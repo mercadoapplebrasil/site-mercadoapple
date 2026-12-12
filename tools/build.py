@@ -67,10 +67,17 @@ def slug_modelo(nome):
     return "mod-" + re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
-def modelos():
+# iPads (12/12/2026): nome igual ao do montador, e o arquivo da foto (página "Identificar o modelo do iPad" do Suporte da Apple).
+IPADS = [
+    ('iPad Pro M5 13"', "mod-ipad-pro-m5-13"), ('iPad Pro M5 11"', "mod-ipad-pro-m5-11"), ('iPad Air M4 13"', "mod-ipad-air-m4-13"),
+    ('iPad Air M4 11"', "mod-ipad-air-m4-11"), ("iPad mini", "mod-ipad-mini"), ('iPad A16 11"', "mod-ipad-a16-11"),
+]
+
+
+def modelos(lista=None, cat="iphone", rotulo="Modelos de iPhone"):
+    lista = lista or [(n, slug_modelo(n)) for n in MODELOS]
     cards = []
-    for i, nome in enumerate(MODELOS):
-        s = slug_modelo(nome)
+    for nome, s in lista:
         orig = os.path.join(RAIZ, "img", s + ".webp")
         im = Image.open(orig)
         w, h = im.size
@@ -84,10 +91,10 @@ def modelos():
         cards.append(
             f'<article class="mod"><div class="modFoto"><picture><source type="image/webp" srcset="img/w/{s}-480.webp 480w, img/{s}.webp {w}w" '
             f'sizes="(min-width: 700px) 230px, 62vw"><img src="img/{s}.jpg" alt="" width="{w}" height="{h}" loading="lazy" decoding="async"></picture></div>'
-            f'<h3>{esc(nome)}</h3><button type="button" class="cBtn" data-cat="iphone" data-m="{esc(nome)}">Quero este</button></article>')
-    return ('<div class="carro" id="carro"><button type="button" class="carBt ant" aria-label="Modelos anteriores" hidden>'
+            f'<h3>{esc(nome)}</h3><button type="button" class="cBtn" data-cat="{cat}" data-m="{esc(nome)}">Quero este</button></article>')
+    return ('<div class="carro"><button type="button" class="carBt ant" aria-label="Modelos anteriores" hidden>'
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'
-            f'<div class="carTrilho" id="carTrilho" tabindex="0" role="group" aria-label="Modelos de iPhone, {len(MODELOS)} no total">{"".join(cards)}</div>'
+            f'<div class="carTrilho" tabindex="0" role="group" aria-label="{rotulo}, {len(lista)} no total">{"".join(cards)}</div>'
             '<button type="button" class="carBt prox" aria-label="Próximos modelos" hidden>'
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>')
 
@@ -181,7 +188,7 @@ def enxugar_css(pagina):
 
 def main():
     src = open(os.path.join(RAIZ, "tools", "index.src.html"), encoding="utf-8").read()
-    out = src.replace("<!--VITRINE-->", vitrine()).replace("<!--PRESENTES-->", presentes()).replace("<!--MODELOS-->", modelos())
+    out = src.replace("<!--VITRINE-->", vitrine()).replace("<!--PRESENTES-->", presentes()).replace("<!--MODELOS-->", modelos()).replace("<!--IPADS-->", modelos(IPADS, "ipad", "Modelos de iPad"))
     out = out.replace('<script src="assets/app.js" defer></script><!--APPJS-->', f'<script src="{empacotar_js()}" defer></script>')
     out = enxugar_css(out)
     open(os.path.join(RAIZ, "index.html"), "w", encoding="utf-8").write(out)
