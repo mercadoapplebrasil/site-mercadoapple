@@ -14,8 +14,8 @@ Nunca edite o `index.html` nem o `assets/app.<hash>.js` na mão: o build escreve
 ## O que protege o site
 
 - O nome do JavaScript muda quando o conteúdo muda, então ninguém fica com versão velha em cache.
-- A página só aceita script e conexão do próprio site (Content-Security-Policy).
-- Campanhas com data (Natal) ligam e desligam sozinhas pelo relógio de Brasília.
+- A página só aceita script do próprio site e da medição de acessos da Cloudflare (Content-Security-Policy).
+- Campanhas com data (Natal) ligam e desligam sozinhas pelo relógio de Brasília. O título e a imagem de compartilhamento (og) são fixos: trocar em tools/index.src.html depois das festas.
 
 ## Carrossel "Todos os iPhones que a gente vende" (12/12/2026)
 

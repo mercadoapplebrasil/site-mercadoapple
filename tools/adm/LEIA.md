@@ -23,7 +23,7 @@ Dados e fontes em texto puro nunca entram no repositório: o script recusa pasta
 
 ## Trocar a senha
 
-`SENHA_ADM='nova senha' node tools/adm/montar.mjs --nova-chave`, depois monte a página de novo (passo 3). A senha antiga deixa de abrir.
+`SENHA_ADM='nova senha' node tools/adm/montar.mjs --nova-chave`, depois monte a página de novo (passo 3). A senha antiga deixa de abrir a página nova, mas continua abrindo as versões antigas que ficam no histórico do Git (o repositório é público): por isso a senha precisa ser longa e aleatória desde o começo, 5 palavras ou 20 caracteres no mínimo.
 
 ## Conferir
 

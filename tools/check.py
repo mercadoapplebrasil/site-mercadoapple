@@ -31,6 +31,12 @@ for nome in ("index.html", "404.html"):
         if not os.path.isfile(os.path.join(RAIZ, (r.lstrip("/") + ("index.html" if r.endswith("/") else "")) or "index.html")):
             erros.append(f"{nome}: arquivo não existe: {r}")
 
+# todo "Quero este" do carrossel tem de achar o modelo no montador (assets/app.js)
+js = ler("assets/app.js")
+for m in sorted(set(re.findall(r'data-cat="iphone" data-m="([^"]+)"', pagina))):
+    if '"' + m + '"' not in js:
+        erros.append(f"modelo do carrossel fora do montador: {m}")
+
 ids = re.findall(r'\sid="([^"]+)"', pagina)
 for i in sorted({i for i in ids if ids.count(i) > 1}):
     erros.append(f"id repetido: {i}")
@@ -63,7 +69,9 @@ if "--sem-build" not in sys.argv:
     sys.path.insert(0, os.path.join(RAIZ, "tools"))
     import build
     antes_js = sorted(f for f in os.listdir(os.path.join(RAIZ, "assets")) if f.startswith("app.") and f != "app.js")
+    mapa = ler("sitemap.xml")
     build.main()
+    open(os.path.join(RAIZ, "sitemap.xml"), "w", encoding="utf-8").write(mapa)  # conferir não mexe no lastmod
     depois_js = sorted(f for f in os.listdir(os.path.join(RAIZ, "assets")) if f.startswith("app.") and f != "app.js")
     if ler("index.html") != pagina or antes_js != depois_js:
         erros.append("index.html está desatualizado: rode python3 tools/build.py e publique de novo")

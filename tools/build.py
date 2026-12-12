@@ -200,6 +200,7 @@ def main():
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f'  <url><loc>https://mercadoapplebrasil.com.br/</loc><lastmod>{hoje}</lastmod></url>\n'
+        f'  <url><loc>https://mercadoapplebrasil.com.br/privacidade/</loc><lastmod>{hoje}</lastmod></url>\n'
         '</urlset>\n')
     print("index.html:", len(out.encode()), "bytes")
 

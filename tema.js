@@ -9,7 +9,7 @@
   document.addEventListener("DOMContentLoaded",function(){
     meta();
     var b=document.getElementById("temaBt"); if(!b) return;
-    function pinta(){ var e=d.getAttribute("data-tema")==="escuro"; b.querySelector("span").textContent=e?"Modo claro":"Modo escuro"; b.setAttribute("aria-label", e?"Mudar para o modo claro":"Mudar para o modo escuro"); }
+    function pinta(){ var e=d.getAttribute("data-tema")==="escuro", s=b.querySelector("span"); if(s) s.textContent=e?"Modo claro":"Modo escuro"; b.setAttribute("aria-label", e?"Mudar para o modo claro":"Mudar para o modo escuro"); b.setAttribute("aria-pressed", e?"true":"false"); }
     pinta();
     b.addEventListener("click",function(){ var n=d.getAttribute("data-tema")==="escuro"?"claro":"escuro"; d.setAttribute("data-tema",n); try{ localStorage.setItem("tema",n); }catch(e){} meta(); pinta(); });
   });

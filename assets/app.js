@@ -168,6 +168,14 @@
     "iPhone 18 Pro Max": [["256GB", "512GB", "1TB", "2TB"], ["Preto", "Prateado", "Glacial", "Bordô"]],
     "iPhone Duo": [["256GB", "512GB", "1TB", "2TB"], ["Céu noturno", "Branco-estrela"]]
   };
+  // Todo iPhone do carrossel (tools/build.py, MODELOS) precisa existir no montador: os que não estão
+  // escritos acima entram aqui, do mais novo ao mais antigo, antes de "iPhone seminovo".
+  (function () {
+    var ip = CATALOGO[0].modelos, onde = ip.length - 2;
+    Object.keys(APPLE).reverse().forEach(function (n) {
+      if (!ip.some(function (m) { return m.n === n; })) ip.splice(onde++, 0, { n: n, ops: APPLE[n][0] });
+    });
+  })();
   var CORES_GERAL = ["Preto", "Branco", "Prateado", "Dourado", "Azul", "Verde", "Rosa", "Roxo", "Vermelho", "Amarelo"];
 
   // ---------- Estado
@@ -285,7 +293,7 @@
     if (!troca.on || !temIphone()) return [];
     var modelo = $("tModelo").value, cor = $("tCor").value.trim(), bat = $("tBat").value.trim();
     var l = [[modelo || "Modelo a informar", troca.gb, cor].filter(Boolean).join(" · ")];
-    if (bat) l.push("Bateria: " + bat + "%");
+    var b = parseInt(bat, 10); if (b >= 1 && b <= 100) l.push("Bateria: " + b + "%");
     if (troca.face) l.push("Face ID: " + troca.face.toLowerCase());
     if (troca.estado) l.push("Tela e traseira: " + troca.estado.toLowerCase());
     if (troca.reparo) l.push("Reparo: " + troca.reparo.toLowerCase());
@@ -374,6 +382,7 @@
     if (typeof s.no === "string") elNome.value = s.no.slice(0, 60);
     var t = s.t || {};
     if (t.mo && (APPLE[t.mo] || t.mo === "Outro modelo")) { $("tModelo").value = t.mo; preencherCores(t.cor); preencherGb(t.gb); }
+    else if (t.gb) preencherGb(t.gb);
     if (typeof t.bat === "string") $("tBat").value = t.bat.slice(0, 3);
     ["face", "estado", "reparo"].forEach(function (k) {
       if (!t[k]) return;
@@ -519,7 +528,11 @@
     var bar = $("natal"), tit = $("natalTit"), rel = $("natalRel"), sec = $("presentes");
     if (!bar) return;
     var f = natalFase();
-    if (!f) { bar.hidden = true; if (sec) sec.hidden = true; return; }
+    if (!f) {
+      bar.hidden = true; if (sec) sec.hidden = true;
+      [].forEach.call(document.querySelectorAll('.carimbo, a[href="#presentes"]:not(#rolar)'), function (x) { x.hidden = true; x.style.display = "none"; });
+      return;
+    }
   })();
 
   // ---------- Música de Natal: Jingle Bells (domínio público, 1857) em sininho, tocando sem parar.
@@ -597,7 +610,7 @@
     var GESTOS = ["pointerdown", "touchend", "click", "keydown"];
     function primeiro(e) {
       if (btMus && btMus.contains(e.target)) return;
-      if (e.type === "pointerdown" && e.target.closest && e.target.closest(".ceu .presenteProd") && !Musica.tocando()) engolir = true;
+      if (e.type === "pointerdown" && e.target.closest && e.target.closest(".ceu .presenteProd") && !Musica.tocando() && Musica.quer()) engolir = true;
       Musica.primeiroToque();
       var c = Som.ctx();
       if (Musica.tocando() || !Musica.quer() || (c && c.state === "running")) GESTOS.forEach(function (g) { document.removeEventListener(g, primeiro, true); });
@@ -658,10 +671,11 @@
 
 /* Sinal "role para baixo": pílula no pé da tela que leva aos produtos e some ao rolar */
 (function(){ var b=document.getElementById("rolar"); if(!b) return;
-  function ver(){ var g=document.getElementById("presentes"), y=window.scrollY||0;
+  function alvo(){ var g=document.getElementById("presentes"); return g && !g.hidden ? g : document.getElementById("produtos"); }
+  function ver(){ var g=alvo(), y=window.scrollY||0;
     var perto = g && g.getBoundingClientRect().top < innerHeight*0.85;
     b.classList.toggle("some", y>160 || perto); }
   addEventListener("scroll",ver,{passive:true}); addEventListener("resize",ver); setTimeout(ver,1200);
-  b.addEventListener("click",function(e){ var g=document.getElementById("presentes"); if(!g) return; e.preventDefault();
+  b.addEventListener("click",function(e){ var g=alvo(); if(!g) return; e.preventDefault();
     g.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); b.classList.add("some"); });
 })();
