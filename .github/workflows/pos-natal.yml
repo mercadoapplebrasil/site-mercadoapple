@@ -1,0 +1,35 @@
+name: Tirar o Natal do compartilhamento
+
+# Na madrugada de 25/12 (00h20 de Brasília) refaz o index.html: o build troca o título, a descrição e a
+# imagem de compartilhamento de Natal pelos normais. O resto do Natal já some sozinho pelo relógio (assets/app.js).
+on:
+  schedule:
+    - cron: '20 3 25 12 *'
+    - cron: '20 9 25 12 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refazer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Refazer a página
+        run: |
+          cp sitemap.xml /tmp/sitemap.xml
+          python3 tools/build.py
+          if git diff --quiet -- index.html; then cp /tmp/sitemap.xml sitemap.xml; echo "Nada a trocar."; exit 0; fi
+          python3 tools/check.py
+          python3 tools/build.py
+          git config user.name "robo-site"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Compartilhamento volta ao normal depois do Natal"
+          for t in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1

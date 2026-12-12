@@ -186,11 +186,35 @@ def enxugar_css(pagina):
     return re.sub(r"<style>(.*?)</style>", limpa, pagina, flags=re.S)
 
 
+# Depois do Natal o cartão de compartilhamento (WhatsApp, redes) volta ao normal sozinho:
+# o build troca título, descrição e imagem, e o .github/workflows/pos-natal.yml roda o build no dia 25/12.
+NATAL_FIM = "2026-12-24"
+OG_NATAL = ("🎄 Natal Mercado Apple · Presente Apple em Pirassununga",
+            "iPhone, Apple Watch, AirPods, iPad e Mac novos e lacrados, com Garantia Apple e embrulho de presente grátis.",
+            "img/og-natal.jpg")
+OG_NORMAL = ("Mercado Apple Brasil · Apple novo e lacrado em Pirassununga",
+             "Monte seu orçamento de iPhone, iPad, Mac, Apple Watch ou AirPods e receba no WhatsApp.",
+             "img/og.jpg")
+
+
+def compartilhamento(pagina, hoje=None):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    hoje = hoje or os.environ.get("HOJE") or datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat()
+    if hoje <= NATAL_FIM:
+        return pagina
+    for de, para in zip(OG_NATAL, OG_NORMAL):
+        if de not in pagina:
+            raise SystemExit("build: texto de Natal do compartilhamento não encontrado: " + de)
+        pagina = pagina.replace(de, para)
+    return pagina
+
+
 def main():
     src = open(os.path.join(RAIZ, "tools", "index.src.html"), encoding="utf-8").read()
     out = src.replace("<!--VITRINE-->", vitrine()).replace("<!--PRESENTES-->", presentes()).replace("<!--MODELOS-->", modelos()).replace("<!--IPADS-->", modelos(IPADS, "ipad", "Modelos de iPad"))
     out = out.replace('<script src="assets/app.js" defer></script><!--APPJS-->', f'<script src="{empacotar_js()}" defer></script>')
-    out = enxugar_css(out)
+    out = enxugar_css(compartilhamento(out))
     open(os.path.join(RAIZ, "index.html"), "w", encoding="utf-8").write(out)
     # Sitemap com a data da última publicação (o Google usa o lastmod pra saber que mudou)
     from datetime import datetime

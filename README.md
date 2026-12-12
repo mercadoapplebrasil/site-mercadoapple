@@ -15,7 +15,7 @@ Nunca edite o `index.html` nem o `assets/app.<hash>.js` na mão: o build escreve
 
 - O nome do JavaScript muda quando o conteúdo muda, então ninguém fica com versão velha em cache.
 - A página só aceita script do próprio site e da medição de acessos da Cloudflare (Content-Security-Policy).
-- Campanhas com data (Natal) ligam e desligam sozinhas pelo relógio de Brasília. O título e a imagem de compartilhamento (og) são fixos: trocar em tools/index.src.html depois das festas.
+- Campanhas com data (Natal) ligam e desligam sozinhas pelo relógio de Brasília. O título e a imagem de compartilhamento (og) também: até 24/12 o build publica o cartão de Natal; depois, o normal (`compartilhamento()` em tools/build.py). O `.github/workflows/pos-natal.yml` roda o build sozinho na madrugada de 25/12.
 
 ## Carrossel "Todos os iPhones que a gente vende" (12/12/2026)
 
