@@ -21,7 +21,7 @@ Atualizado em 09/12/2026. Rotina, padrões e notificações: ver PADRAO.md no re
 ## Próximos (em ordem)
 - [ ] Trocar a imagem de compartilhamento de Natal (img/og-natal.jpg) depois das festas
 - [ ] Conferir o Perfil da Empresa no Google
-- [ ] Privacidade: dizer que o pedido em montagem e a escolha de som ficam salvos no aparelho e citar o link da Mercado X (texto no paginas_apoio.py do Bolaoloteca)
+- [x] Privacidade: diz que o pedido em montagem, os sons e a música ficam salvos no aparelho e cita o link da Mercado X (12/12/2026; texto no paginas_apoio.py do Bolaoloteca)
 - [ ] Medição de acessos sem cookies (decisão do Vila)
 
 ## Depois
