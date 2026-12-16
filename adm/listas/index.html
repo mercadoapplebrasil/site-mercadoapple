@@ -125,13 +125,29 @@ function pedacos(ms){
   var P=[], at="", f2=function(n){return (n<10?"0":"")+n;};
   ms.forEach(function(m){ var cab="### MENSAGEM "+f2(m.d.getDate())+"/"+f2(m.d.getMonth()+1)+"/"+m.d.getFullYear()+"\n", corpo=m.t;
     var topo=m.t.slice(0,300), primeira=true;
-    while(corpo.length){ var parte=corpo.slice(0,24000); if(corpo.length>24000){ var k=parte.lastIndexOf("\n"); if(k>8000) parte=parte.slice(0,k); } corpo=corpo.slice(parte.length);
-      if(at.length+parte.length+cab.length>26000 && at){ P.push(at); at=""; } at+=cab+(primeira?"":"(continuação da lista que começa assim: "+topo+" …)\n")+parte+"\n\n"; primeira=false; } });
+    while(corpo.length){ var parte=corpo.slice(0,11000); if(corpo.length>11000){ var k=parte.lastIndexOf("\n"); if(k>4000) parte=parte.slice(0,k); } corpo=corpo.slice(parte.length);
+      if(at.length+parte.length+cab.length>12000 && at){ P.push(at); at=""; } at+=cab+(primeira?"":"(continuação da lista que começa assim: "+topo+" …)\n")+parte+"\n\n"; primeira=false; } });
   if(at) P.push(at); return P;
 }
 async function chama(rota,corpo,senha){
   var r=await fetch(API+rota,{method:"POST",headers:{"content-type":"application/json","x-senha":senha},body:JSON.stringify(corpo)});
   var j=await r.json().catch(function(){return {};}); if(!r.ok) throw new Error(j.erro||("erro "+r.status)); return j;
+}
+/* leitura em fluxo: o robô vai mandando o texto conforme o Claude escreve, pra conexão não cair por tempo */
+async function lerParte(texto,senha,aoAndar){
+  var r=await fetch(API+"/ler",{method:"POST",headers:{"content-type":"application/json","x-senha":senha},body:JSON.stringify({texto:texto})});
+  if(!r.ok){ var j=await r.json().catch(function(){return {};}); throw new Error(j.erro||("erro "+r.status)); }
+  var tudo="";
+  if(r.body&&r.body.getReader){ var rd=r.body.getReader(), dec=new TextDecoder();
+    for(;;){ var x=await rd.read(); if(x.done)break; tudo+=dec.decode(x.value,{stream:true}); if(aoAndar)aoAndar(tudo.split("\n").length-2); } }
+  else tudo=await r.text();
+  var fim=tudo.lastIndexOf("\n#FIM "); if(fim<0) throw new Error("A leitura parou no meio. Toque em Ler listas de novo.");
+  var inf={}; try{ inf=JSON.parse(tudo.slice(fim+6)); }catch(e){}
+  if(inf.erro) throw new Error("IA: "+inf.erro);
+  var of=[]; tudo.slice(0,fim).split("\n").forEach(function(l){ var p=l.split("|").map(function(s){return s.trim();}); if(p.length<8)return;
+    var custo=parseInt(String(p[7]).replace(/\D/g,""),10); if(!custo||!/^\d{1,2}\/\d{1,2}$/.test(p[1]))return;
+    of.push({f:p[0],d:p[1],c:(p[2]||"N").toUpperCase().charAt(0),cat:p[3],m:p[4],cap:p[5],cor:p[6],custo:custo}); });
+  return {ofertas:of,uso:inf.uso||null,cortado:!!inf.cortado};
 }
 var hojeISO=function(){ var p=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); return p; };
 
@@ -146,7 +162,8 @@ $("f").addEventListener("submit",async function(ev){
     var P=pedacos(usa), of=[], tin=0, tout=0, tcache=0, cortes=0; pg.hidden=false; pg.max=P.length+1; pg.value=0;
     await chama("/ok",{},senha);
     for(var i=0;i<P.length;i++){ st.textContent="Lendo as listas… parte "+(i+1)+" de "+P.length;
-      var j=await chama("/ler",{texto:P[i]},senha); of=of.concat(j.ofertas||[]); if(j.cortado)cortes++;
+      var j, rot="Lendo as listas… parte "+(i+1)+" de "+P.length, anda=function(n){ st.textContent=rot+(n>0?" · "+n+" ofertas":""); };
+      try{ j=await lerParte(P[i],senha,anda); }catch(e1){ if(/Senha|IA 4/.test(e1.message)) throw e1; st.textContent=rot+" · tentando de novo"; j=await lerParte(P[i],senha,anda); } of=of.concat(j.ofertas||[]); if(j.cortado)cortes++;
       if(j.uso){ tin+=(j.uso.input_tokens||0); tout+=(j.uso.output_tokens||0); tcache+=(j.uso.cache_read_input_tokens||0); } pg.value=i+1; }
     st.textContent="Fazendo as contas…"; var rel=await chama("/relatorio",{ofertas:of,hoje:hoje},senha); pg.value=P.length+1;
     mostra(rel,{msgs:usa.length,partes:P.length,tin:tin,tout:tout,tcache:tcache,cortes:cortes,midias:textoDoArquivo.midias||0});
