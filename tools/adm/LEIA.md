@@ -28,3 +28,12 @@ Dados e fontes em texto puro nunca entram no repositório: o script recusa pasta
 ## Conferir
 
 `SENHA_ADM='…' node tools/adm/montar.mjs --verificar` abre a página com a senha e confirma que uma senha errada não abre.
+
+## Robô diário (16/12/2026)
+
+`.github/workflows/painel.yml` roda todo dia às 6h23 de Brasília (e pelo botão Run workflow): `tools/adm/robo.mjs` busca as abas Vendas, Despesas, A receber e estoque, Orçamentos e Preços do dia no Apps Script "Robô das listas · Gestão da Loja" (só leitura, com chave) e remonta o painel com `--manter`. Sem IA.
+
+- Segredos do repositório: `SENHA_ADM` (senha do painel) e `GESTAO_URL` (endereço do Apps Script). Quem coloca é o Vila.
+- `--manter`: leitor sem arquivo novo fica com as linhas do painel que está no ar. É o caso dos quatro leitores do Controle de Dívidas (Reserva Pierre, aplicações, antigas e cotas), que o robô não alcança: esses só mudam quando uma conversa do Claude traz os dados e monta.
+- Se uma aba vier vazia ou a planilha recusar, o robô para sem alterar nada.
+- A barra de baixo e o atalho Listas ficam na `casca.html`.

@@ -10,6 +10,7 @@
 // Uso:
 //   SENHA_ADM='…' node tools/adm/montar.mjs --nova-chave   cria a chave (ou troca a senha); monte de novo depois
 //   node tools/adm/montar.mjs --fonte DIR --dados DIR        monta adm/index.html
+//   … --manter (com SENHA_ADM)                              leitor sem arquivo novo fica com as linhas do painel no ar
 //   SENHA_ADM='…' node tools/adm/montar.mjs --verificar      abre adm/index.html com a senha e confere
 //   SENHA_ADM='…' node tools/adm/montar.mjs --extrair DIR    devolve as fontes do painel guardadas (cifradas) em fonte.cofre.json
 //
@@ -73,7 +74,7 @@ function trocar(texto, re, novo, nome, opcional) {
   return texto.replace(re, () => novo);
 }
 
-function rodarLeitores(app, dir) {
+function rodarLeitores(app, dir, antigas) {
   const leitores = {};
   const ctx = vm.createContext({console});
   ctx.window = ctx;
@@ -87,7 +88,11 @@ function rodarLeitores(app, dir) {
   const linhas = {};
   for (const [id, leitor] of Object.entries(leitores)) {
     const arq = path.join(dir, id + '.json');
-    if (!fs.existsSync(arq)) throw new Error('Falta ' + id + '.json em ' + dir);
+    if (!fs.existsSync(arq)) {
+      // --manter: sem arquivo novo, o leitor fica com as linhas do painel que está no ar
+      if (antigas && Array.isArray(antigas[id])) { linhas[id] = antigas[id]; console.log('  ' + id.padEnd(14) + String(antigas[id].length).padStart(4) + ' linhas (mantidas)'); continue; }
+      throw new Error('Falta ' + id + '.json em ' + dir);
+    }
     const bruto = JSON.parse(fs.readFileSync(arq, 'utf8'));
     const r = leitor.fn({answer: bruto, items: [bruto]});
     if (!r || !Array.isArray(r.rows)) throw new Error(id + ': o leitor não devolveu linhas.');
@@ -140,7 +145,14 @@ async function montar() {
   if (corte < 0) throw new Error('Não achei o bloco "// Acesso:" no ui.js.');
 
   console.log('Leitores:');
-  const linhas = rodarLeitores(app, dados);
+  let antigas = null;
+  if (args.includes('--manter')) {
+    if (!process.env.SENHA_ADM) throw new Error('--manter precisa de SENHA_ADM pra ler o painel que está no ar.');
+    const atual = fs.readFileSync(PAGINA, 'utf8');
+    const pega = (nome) => { const m = atual.match(new RegExp('var ' + nome + ' = (\\{[^\\n]*?\\});')); return m ? JSON.parse(m[1]) : null; };
+    antigas = (await abrirCofre(process.env.SENHA_ADM, pega('CHAVE'), pega('COFRE'))).linhas;
+  }
+  const linhas = rodarLeitores(app, dados, antigas);
   const carga = {v: 1, geradoEm: new Date().toISOString(), html: conteudo, js: [app, draw, ui.slice(0, corte)], linhas};
   const chave = JSON.parse(fs.readFileSync(ARQ_CHAVE, 'utf8'));
   const cofre = await cifrar(chave.publica, carga);
