@@ -25,7 +25,7 @@ h2{font-size:19px;margin:26px 0 10px}
 a{color:var(--az);text-decoration:none}
 .cx{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:10px 0}
 label{display:block;font-size:13px;color:var(--mu);margin:0 0 6px}
-input[type=password],input[type=file]{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px;min-height:48px}
+input[type=password],input[type=file],input[type=search]{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px;min-height:48px}
 button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:13px 16px;min-height:48px;background:var(--az);color:#fff;width:100%;cursor:pointer}
 button[disabled]{opacity:.5}
 button.sec{background:transparent;color:var(--az);border:1px solid var(--ln);width:auto;padding:8px 12px;min-height:40px;font-weight:500}
@@ -46,6 +46,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .filtros{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .filtros button{width:auto}
 .filtros button.on{background:var(--az);color:#fff;border-color:var(--az)}
+.p.toca{cursor:pointer}.det{margin-top:10px;padding-top:10px;border-top:1px dashed var(--ln)}.det pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;margin:8px 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -71,6 +72,8 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
   <h2>Vendas fechadas · menor custo de hoje</h2>
   <div class="cx" id="fila"></div>
   <h2>Menor custo por produto</h2>
+  <p class="mu" style="margin-top:-4px">Toque no produto para ver o 12x e copiar o orçamento.</p>
+  <input id="busca" type="search" placeholder="Buscar: 17 pro 256, airpods, bordô…" autocomplete="off" autocapitalize="off" spellcheck="false">
   <div class="filtros" id="cats"></div>
   <div class="cx" id="prod"></div>
   <h2>Listas lidas</h2>
@@ -201,16 +204,38 @@ function mostra(r,inf){
     } else d.appendChild(el("div","mu","Nenhuma lista de hoje traz esse produto nessa cor."));
     F.appendChild(d); });
 
-  var cats=[], C=$("cats"); C.textContent=""; r.produtos.forEach(function(p){ var k=p.cond==="S"?"Seminovos":p.cat; if(cats.indexOf(k)<0)cats.push(k); });
-  var atual=cats[0]; function pinta(){ var Pd=$("prod"); Pd.textContent=""; [].forEach.call(C.children,function(b){b.classList.toggle("on",b.textContent===atual);});
-    r.produtos.filter(function(p){return (p.cond==="S"?"Seminovos":p.cat)===atual;}).forEach(function(p){ var d=el("div","p"), l=el("div","lin");
-      l.appendChild(el("b","t",p.modelo+(p.cap?" · "+p.cap:""))); l.appendChild(el("span","pix",R(p.pix))); d.appendChild(l);
-      d.appendChild(el("div","mu","Pix "+R(p.pix)+" · 12x de "+R2(p.x12)+" · lucro "+R(p.lucro)+(p.fixo?" · preço fixo":"")));
-      p.cores.forEach(function(c){ var k=el("div","cor"); k.appendChild(el("span",null,c.cor+" · "+c.loja)); k.appendChild(el("span",null,R(c.custo))); d.appendChild(k); });
-      p.separadas.forEach(function(c){ var k=el("div","cor"); k.appendChild(el("span",null,c.cor+" · "+c.loja+" · à parte: Pix "+R(c.pix)+" · 12x "+R2(c.x12))); k.appendChild(el("span",null,R(c.custo))); d.appendChild(k); });
-      Pd.appendChild(d); });
-    if(!Pd.children.length) Pd.appendChild(el("p","mu","Nada nessa categoria.")); }
-  cats.forEach(function(k){ var b=el("button","sec",k); b.type="button"; b.addEventListener("click",function(){atual=k;pinta();}); C.appendChild(b); }); pinta();
+  var EMO={preto:"⚫",branco:"⚪",prata:"⚪",prateado:"⚪",estelar:"⚪",azul:"🔵",rosa:"🌸",verde:"🟢",bordo:"🍷",laranja:"🟠",dourado:"🟡",amarelo:"🟡",roxo:"🟣",lavanda:"🟣",natural:"⚪",meia:"⚫",cinza:"⚫",salvia:"🟢",ultramarino:"🔵",indigo:"🔵",blush:"🌸",citrus:"🟡",titanio:"⚪",deserto:"🟤"};
+  var nz=function(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g,"");};
+  function emo(c){ var k=nz(c).split(/[ -]/); for(var i=0;i<k.length;i++){ if(EMO[k[i]]) return EMO[k[i]]; } return "▫️"; }
+  function orcamento(p,sep){ var cores=(sep?[sep]:p.cores).map(function(c){return c.cor;}).filter(function(c){return c&&c!=="cor não informada";});
+    var pix=sep?sep.pix:p.pix, x12=sep?sep.x12:p.x12, L=["🍎 *MERCADO APPLE BRASIL*","","*"+p.modelo+(p.cap?" · "+p.cap:"")+"*"];
+    cores.forEach(function(c){ L.push(emo(c)+" "+c); });
+    L.push("","*"+R(pix)+" no Pix*","ou 12x de "+R2(x12),"",p.cond==="S"?"Seminovo · 🔋 Bateria com 85% ou mais":"Novo, lacrado · Garantia Apple","🚚 Prazo 2 a 6 dias úteis"); return L.join("\n"); }
+  var cats=[], C=$("cats"), B=$("busca"); C.textContent=""; B.value=""; r.produtos.forEach(function(p){ var k=p.cond==="S"?"Seminovos":p.cat; if(cats.indexOf(k)<0)cats.push(k); });
+  var atual=cats[0];
+  function cartao(p){ var d=el("div","p toca"), l=el("div","lin");
+    l.appendChild(el("b","t",p.modelo+(p.cap?" · "+p.cap:"")+(p.cond==="S"?" · seminovo":""))); l.appendChild(el("span","pix",R(p.pix))); d.appendChild(l);
+    d.appendChild(el("div","mu","Custo "+R(p.custoBase)+" · lucro "+R(p.lucro)+(p.fixo?" · preço fixo":"")));
+    p.cores.forEach(function(c){ var k=el("div","cor"); k.appendChild(el("span",null,c.cor+" · "+c.loja)); k.appendChild(el("span",null,R(c.custo))); d.appendChild(k); });
+    p.separadas.forEach(function(c){ var k=el("div","cor"); k.appendChild(el("span",null,c.cor+" · "+c.loja+" · à parte: Pix "+R(c.pix)+" · lucro "+R(c.lucro))); k.appendChild(el("span",null,R(c.custo))); d.appendChild(k); });
+    var det=null; d.addEventListener("click",function(ev){ if(ev.target.closest(".det")) return; if(det){ det.remove(); det=null; return; }
+      det=el("div","det"); var blocos=[null].concat(p.separadas);
+      blocos.forEach(function(sp){ var t=orcamento(p,sp), pre=el("pre",null,t), b=el("button","sec","Copiar orçamento"+(sp?" · "+sp.cor:"")); b.type="button";
+        b.addEventListener("click",function(){ var ok=function(){ b.textContent="Copiado ✓"; setTimeout(function(){ b.textContent="Copiar orçamento"+(sp?" · "+sp.cor:""); },1800); };
+          if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok,function(){ b.textContent="Segure o texto e copie"; }); else b.textContent="Segure o texto e copie"; });
+        det.appendChild(pre); det.appendChild(b); });
+      d.appendChild(det); });
+    return d; }
+  function pinta(){ var Pd=$("prod"), q=nz(B.value).split(" ").filter(Boolean); Pd.textContent="";
+    [].forEach.call(C.children,function(b){b.classList.toggle("on",!q.length&&b.textContent===atual);});
+    var lista=r.produtos.filter(function(p){ if(!q.length) return (p.cond==="S"?"Seminovos":p.cat)===atual;
+      var alvo=" "+nz(p.modelo+" "+p.cap+" "+(p.cond==="S"?"seminovo ":"")+p.cores.concat(p.separadas).map(function(c){return c.cor+" "+c.loja;}).join(" "))+" ";
+      return q.every(function(w){ return alvo.indexOf(/^\d+$/.test(w)?" "+w:w)>=0; }); });
+    lista.slice(0,80).forEach(function(p){ Pd.appendChild(cartao(p)); });
+    if(!lista.length) Pd.appendChild(el("p","mu",q.length?"Nada encontrado para essa busca.":"Nada nessa categoria."));
+    else if(lista.length>80) Pd.appendChild(el("p","mu","Mostrando 80 de "+lista.length+". Refine a busca.")); }
+  cats.forEach(function(k){ var b=el("button","sec",k); b.type="button"; b.addEventListener("click",function(){atual=k;B.value="";pinta();}); C.appendChild(b); });
+  B.oninput=pinta; pinta();
 
   var L=$("listas"); L.textContent="";
   r.listas.forEach(function(l){ var k=el("div","cor"); var s=el("span",null,l.loja+(l.referencia?" (referência Paraguai)":"")); if(l.velha) s.appendChild(el("span","tag v",l.dias+" dias")); k.appendChild(s); k.appendChild(el("span",null,l.data+" · "+l.itens+" itens")); L.appendChild(k); });
