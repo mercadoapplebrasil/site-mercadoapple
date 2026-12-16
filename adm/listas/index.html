@@ -125,8 +125,8 @@ function pedacos(ms){
   var P=[], at="", f2=function(n){return (n<10?"0":"")+n;};
   ms.forEach(function(m){ var cab="### MENSAGEM "+f2(m.d.getDate())+"/"+f2(m.d.getMonth()+1)+"/"+m.d.getFullYear()+"\n", corpo=m.t;
     var topo=m.t.slice(0,300), primeira=true;
-    while(corpo.length){ var parte=corpo.slice(0,11000); if(corpo.length>11000){ var k=parte.lastIndexOf("\n"); if(k>4000) parte=parte.slice(0,k); } corpo=corpo.slice(parte.length);
-      if(at.length+parte.length+cab.length>12000 && at){ P.push(at); at=""; } at+=cab+(primeira?"":"(continuação da lista que começa assim: "+topo+" …)\n")+parte+"\n\n"; primeira=false; } });
+    while(corpo.length){ var parte=corpo.slice(0,9000); if(corpo.length>9000){ var k=parte.lastIndexOf("\n"); if(k>4000) parte=parte.slice(0,k); } corpo=corpo.slice(parte.length);
+      if(at.length+parte.length+cab.length>10000 && at){ P.push(at); at=""; } at+=cab+(primeira?"":"(continuação da lista que começa assim: "+topo+" …)\n")+parte+"\n\n"; primeira=false; } });
   if(at) P.push(at); return P;
 }
 async function chama(rota,corpo,senha){
@@ -144,9 +144,13 @@ async function lerParte(texto,senha,aoAndar){
   var fim=tudo.lastIndexOf("\n#FIM "); if(fim<0) throw new Error("A leitura parou no meio. Toque em Ler listas de novo.");
   var inf={}; try{ inf=JSON.parse(tudo.slice(fim+6)); }catch(e){}
   if(inf.erro) throw new Error("IA: "+inf.erro);
-  var of=[]; tudo.slice(0,fim).split("\n").forEach(function(l){ var p=l.split("|").map(function(s){return s.trim();}); if(p.length<8)return;
-    var custo=parseInt(String(p[7]).replace(/\D/g,""),10); if(!custo||!/^\d{1,2}\/\d{1,2}$/.test(p[1]))return;
-    of.push({f:p[0],d:p[1],c:(p[2]||"N").toUpperCase().charAt(0),cat:p[3],m:p[4],cap:p[5],cor:p[6],custo:custo}); });
+  var of=[], cab=null; tudo.slice(0,fim).split("\n").forEach(function(l){ l=l.trim(); if(!l||l.charAt(0)==="#")return;
+    var p=l.split("|").map(function(s){return s.trim();});
+    if(l.charAt(0)==="@"){ p[0]=p[0].slice(1).trim(); cab=(p.length>=2&&/^\d{1,2}\/\d{1,2}$/.test(p[1]))?{f:p[0],d:p[1],c:(p[2]||"N").toUpperCase().charAt(0)}:null; return; }
+    if(p.length>=8){ cab={f:p[0],d:p[1],c:(p[2]||"N").toUpperCase().charAt(0)}; p=p.slice(3); }
+    if(p.length<5||!cab||!/^\d{1,2}\/\d{1,2}$/.test(cab.d))return;
+    var custo=parseInt(String(p[4]).replace(/\D/g,""),10); if(!custo)return;
+    (p[3]?p[3].split(","):[""]).forEach(function(cor){ of.push({f:cab.f,d:cab.d,c:cab.c,cat:p[0],m:p[1],cap:p[2],cor:cor.trim(),custo:custo}); }); });
   return {ofertas:of,uso:inf.uso||null,cortado:!!inf.cortado};
 }
 var hojeISO=function(){ var p=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); return p; };
@@ -179,7 +183,7 @@ function mostra(r,inf){
   var quedas=r.fila.filter(function(f){return f.queda>0;});
   quedas.forEach(function(f){ A.appendChild(el("div","av ok","Caiu: "+f.produto+" ("+f.cliente+") de "+R(f.anterior)+" para "+R(f.custo)+" na "+f.loja+" · "+R(f.queda)+" a menos.")); });
   r.fila.filter(function(f){return f.subiu>0;}).forEach(function(f){ A.appendChild(el("div","av bad","Subiu: "+f.produto+" ("+f.cliente+") de "+R(f.anterior)+" para "+R(f.custo)+" na "+f.loja+".")); });
-  if(inf.cortes) A.appendChild(el("div","av bad","Uma parte da leitura foi cortada por tamanho. Rode de novo com menos dias."));
+  if(inf.cortes) A.appendChild(el("div","av bad","Uma parte da leitura foi cortada por tamanho: pode faltar oferta. Rode de novo escolhendo só "hoje"."));
   if(!r.planilha) A.appendChild(el("div","av","Planilha Gestão ainda não ligada ao robô: a parte das vendas fechadas fica vazia."));
 
   var F=$("fila"); F.textContent="";
