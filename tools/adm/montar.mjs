@@ -74,7 +74,7 @@ function trocar(texto, re, novo, nome, opcional) {
   return texto.replace(re, () => novo);
 }
 
-function rodarLeitores(app, dir, antigas) {
+function rodarLeitores(app, dir, antigas, fixas) {
   const leitores = {};
   const ctx = vm.createContext({console});
   ctx.window = ctx;
@@ -88,6 +88,8 @@ function rodarLeitores(app, dir, antigas) {
   const linhas = {};
   for (const [id, leitor] of Object.entries(leitores)) {
     const arq = path.join(dir, id + '.json');
+    // --linhas ARQ: linhas já prontas pra um leitor (quando a planilha de origem não dá pra ler daqui)
+    if (fixas && Array.isArray(fixas[id])) { linhas[id] = fixas[id]; console.log('  ' + id.padEnd(14) + String(fixas[id].length).padStart(4) + ' linhas (informadas)'); continue; }
     if (!fs.existsSync(arq)) {
       // --manter: sem arquivo novo, o leitor fica com as linhas do painel que está no ar
       if (antigas && Array.isArray(antigas[id])) { linhas[id] = antigas[id]; console.log('  ' + id.padEnd(14) + String(antigas[id].length).padStart(4) + ' linhas (mantidas)'); continue; }
@@ -152,7 +154,9 @@ async function montar() {
     const pega = (nome) => { const m = atual.match(new RegExp('var ' + nome + ' = (\\{[^\\n]*?\\});')); return m ? JSON.parse(m[1]) : null; };
     antigas = (await abrirCofre(process.env.SENHA_ADM, pega('CHAVE'), pega('COFRE'))).linhas;
   }
-  const linhas = rodarLeitores(app, dados, antigas);
+  const arqLinhas = opcao('--linhas');
+  const fixas = arqLinhas ? JSON.parse(fs.readFileSync(arqLinhas, 'utf8')) : null;
+  const linhas = rodarLeitores(app, dados, antigas, fixas);
   const carga = {v: 1, geradoEm: new Date().toISOString(), html: conteudo, js: [app, draw, ui.slice(0, corte)], linhas};
   const chave = JSON.parse(fs.readFileSync(ARQ_CHAVE, 'utf8'));
   const cofre = await cifrar(chave.publica, carga);
