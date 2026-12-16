@@ -183,7 +183,7 @@ function mostra(r,inf){
   var quedas=r.fila.filter(function(f){return f.queda>0;});
   quedas.forEach(function(f){ A.appendChild(el("div","av ok","Caiu: "+f.produto+" ("+f.cliente+") de "+R(f.anterior)+" para "+R(f.custo)+" na "+f.loja+" · "+R(f.queda)+" a menos.")); });
   r.fila.filter(function(f){return f.subiu>0;}).forEach(function(f){ A.appendChild(el("div","av bad","Subiu: "+f.produto+" ("+f.cliente+") de "+R(f.anterior)+" para "+R(f.custo)+" na "+f.loja+".")); });
-  if(inf.cortes) A.appendChild(el("div","av bad","Uma parte da leitura foi cortada por tamanho: pode faltar oferta. Rode de novo escolhendo só "hoje"."));
+  if(inf.cortes) A.appendChild(el("div","av bad","Uma parte da leitura foi cortada por tamanho: pode faltar oferta. Rode de novo escolhendo só hoje."));
   if(!r.planilha) A.appendChild(el("div","av","Planilha Gestão ainda não ligada ao robô: a parte das vendas fechadas fica vazia."));
 
   var F=$("fila"); F.textContent="";
