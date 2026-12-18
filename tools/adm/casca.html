@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; worker-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
@@ -133,6 +133,9 @@ button, input { font: inherit; }
   body { padding-bottom: calc(env(safe-area-inset-bottom) + 92px); }
   .mab-titulo { font-size: 17px; font-weight: 600; }
 }
+.adm-listas { position: fixed; inset: 0; z-index: 40; background: var(--color-bg, #000); }
+.adm-listas[hidden] { display: none; }
+.adm-listas iframe { width: 100%; height: 100%; border: 0; display: block; }
 @media (min-width: 720px) { .adm-barra, .adm-secao-titulo { display: none; } }
 @media print { .adm-barra, .adm-folha, .adm-busca, .adm-mais-itens { display: none !important; } }
 :focus-visible { outline: 2px solid var(--c0); outline-offset: 2px; }
@@ -349,11 +352,26 @@ button, input { font: inherit; }
       var s = document.createElement('span');
       s.textContent = id === 'mais' ? 'Mais' : id === 'listas' ? 'Listas' : curtos[id];
       b.appendChild(s);
-      b.addEventListener('click', function () { if (id === 'mais') abreFolha(); else if (id === 'listas') location.href = '/adm/listas/'; else porId[id].click(); });
+      b.addEventListener('click', function () { if (id === 'mais') abreFolha(); else if (id === 'listas') abreListas(); else porId[id].click(); });
       botoes[id] = b;
       barra.appendChild(b);
     });
     document.body.appendChild(barra);
+
+    /* Listas abre por cima do painel: o painel continua aberto e não pede a senha de novo */
+    function abreListas() {
+      var c = document.getElementById('adm-listas');
+      if (!c) {
+        c = document.createElement('div'); c.id = 'adm-listas'; c.className = 'adm-listas';
+        var fr = document.createElement('iframe'); fr.src = '/adm/listas/?embed=1'; fr.title = 'Listas de fornecedor'; fr.setAttribute('allow', 'clipboard-write');
+        c.appendChild(fr); document.body.appendChild(c);
+      }
+      c.hidden = false; document.documentElement.style.overflow = 'hidden';
+    }
+    window.addEventListener('message', function (ev) {
+      if (ev.origin !== location.origin || !ev.data || ev.data.tipo !== 'fechar-listas') return;
+      var c = document.getElementById('adm-listas'); if (c) c.hidden = true; document.documentElement.style.overflow = '';
+    });
 
     var folha = document.createElement('div');
     folha.className = 'adm-folha';

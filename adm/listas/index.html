@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://robo-listas.mercadoapple-pag-132.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://robo-listas.mercadoapple-pag-132.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
@@ -18,13 +18,15 @@
 :root[data-tema='claro']{color-scheme:light;--bg:#f5f5f7;--pn:#fff;--fg:#1d1d1f;--mu:#6e6e73;--ln:#dcdce1;--ok:#1b7f37;--bad:#d70015;--warn:#a35200;--az:#0071e3}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-main{max-width:760px;margin:0 auto;padding:18px 14px calc(40px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 h1{font-size:24px;margin:0;letter-spacing:-.3px}
 h2{font-size:19px;margin:26px 0 10px}
 a{color:var(--az);text-decoration:none}
 .cx{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:10px 0}
 label{display:block;font-size:13px;color:var(--mu);margin:0 0 6px}
+label.chk{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--fg);margin:12px 0 0;min-height:32px}
+label.chk input{width:20px;height:20px;margin:0}
 input[type=password],input[type=file],input[type=search]{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px;min-height:48px}
 button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:13px 16px;min-height:48px;background:var(--az);color:#fff;width:100%;cursor:pointer}
 button[disabled]{opacity:.5}
@@ -46,31 +48,41 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .filtros{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .filtros button{width:auto}
 .filtros button.on{background:var(--az);color:#fff;border-color:var(--az)}
-.p.toca{cursor:pointer}.det{margin-top:10px;padding-top:10px;border-top:1px dashed var(--ln)}.det pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;margin:8px 0}
+.p.toca{cursor:pointer}.det{margin-top:10px;padding-top:10px;border-top:1px dashed var(--ln)}
+.det pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;margin:8px 0}
+#gravar button{margin-top:10px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Listas</h1><a href="/adm/">‹ Painel</a></header>
-<p class="mu">Envie o zip exportado do grupo FORNECEDOR. O robô lê as listas e devolve o menor custo de cada produto.</p>
+<header><h1>Listas</h1><a href="/adm/" id="voltar">‹ Painel</a></header>
+<p class="mu">Envie o zip exportado do grupo FORNECEDOR. O robô lê só as mensagens que ainda não leu e devolve o menor custo de cada produto.</p>
+
+<div class="av bad" id="senhacurta" hidden>A senha do robô é curta, e o endereço do robô é público. Troque por uma longa: no Cloudflare, abra Workers e Pages › robo-listas › Configurações › Variáveis e segredos, toque no lápis de SENHA_LISTAS, cole uma senha gerada pelo app Senhas e toque em Implantar. Depois digite a nova aqui e marque "Lembrar neste aparelho".</div>
 
 <form class="cx" id="f" autocomplete="off">
   <label for="senha">Senha do robô</label>
   <input id="senha" type="password" autocomplete="current-password" required>
-  <label for="zip" style="margin-top:12px">Zip do grupo (ou o arquivo _chat.txt)</label>
+  <label class="chk"><input type="checkbox" id="lembrar"> Lembrar neste aparelho</label>
+  <label for="zip" style="margin-top:14px">Zip do grupo (ou o arquivo _chat.txt)</label>
   <input id="zip" type="file" accept=".zip,.txt,application/zip,text/plain" required>
-  <label for="dias" style="margin-top:12px">Ler as mensagens dos últimos</label>
+  <label style="margin-top:14px">Ler as mensagens dos últimos</label>
   <div class="filtros" id="dias"><button type="button" class="sec" data-d="1">hoje</button><button type="button" class="sec on" data-d="3">3 dias</button><button type="button" class="sec" data-d="7">7 dias</button></div>
-  <button id="ir" style="margin-top:12px">Ler listas</button>
+  <label class="chk"><input type="checkbox" id="fotos" checked> Ler também fotos e PDFs de lista</label>
+  <button id="ir" style="margin-top:14px">Ler listas</button>
   <p class="mu" id="st" style="margin:10px 0 0" aria-live="polite"></p>
   <progress id="pg" max="1" value="0" hidden></progress>
 </form>
 
+<p class="mu" id="salvo" hidden></p>
 <section id="res" hidden>
   <div id="avisos"></div>
-  <h2>Vendas fechadas · menor custo de hoje</h2>
+  <h2>Vendas fechadas · menor custo</h2>
   <div class="cx" id="fila"></div>
+  <div id="ondewrap" hidden><h2>Onde comprar</h2><div class="cx" id="onde"></div></div>
+  <h2>Gravar na planilha</h2>
+  <div class="cx" id="gravar"></div>
   <h2>Menor custo por produto</h2>
   <p class="mu" style="margin-top:-4px">Toque no produto para ver o 12x e copiar o orçamento.</p>
   <input id="busca" type="search" placeholder="Buscar: 17 pro 256, airpods, bordô…" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -85,142 +97,277 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 (function(){
 "use strict";
 var API="https://robo-listas.mercadoapple-pag-132.workers.dev";
+var EMBED=/[?&]embed=1(&|$)/.test(location.search);
+var K_SENHA="mab_listas_senha", K_CACHE="mab_listas_cache1", K_ULT="mab_listas_ultimo1", K_FOTOS="mab_listas_fotos";
 var $=function(i){return document.getElementById(i);};
 var R=function(v){return v==null?"—":"R$ "+Number(v).toLocaleString("pt-BR",{maximumFractionDigits:0});};
 var R2=function(v){return "R$ "+Number(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+var LS={get:function(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}},
+  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}},
+  del:function(k){try{localStorage.removeItem(k);}catch(e){}}};
+var f2=function(n){return (n<10?"0":"")+n;};
+var fmtData=function(d){return f2(d.getDate())+"/"+f2(d.getMonth()+1)+"/"+d.getFullYear();};
+var hora=function(t){var d=new Date(t);return f2(d.getDate())+"/"+f2(d.getMonth()+1)+" às "+f2(d.getHours())+":"+f2(d.getMinutes());};
+var hojeISO=function(){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());};
+var pl=function(n,um,varios){return n===1?"1 "+um:n+" "+varios;};
+var dorme=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
+
+/* ---- dentro do painel: o link vira Fechar ---- */
+if(EMBED){ var vt=$("voltar"); vt.textContent="Fechar"; vt.addEventListener("click",function(ev){ev.preventDefault(); try{parent.postMessage({tipo:"fechar-listas"},location.origin);}catch(e){}}); }
+
+/* ---- senha lembrada, dias e fotos ---- */
+var salva=LS.get(K_SENHA); if(salva){ $("senha").value=salva; $("lembrar").checked=true; }
+$("lembrar").addEventListener("change",function(){ if(!this.checked) LS.del(K_SENHA); });
 var dias=3;
 $("dias").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;dias=+b.dataset.d;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b);});});
+if(LS.get(K_FOTOS)===false) $("fotos").checked=false;
+$("fotos").addEventListener("change",function(){ LS.set(K_FOTOS,this.checked); });
 
-/* ---- zip: lê só o arquivo de texto da conversa, sem carregar as mídias ---- */
-async function textoDoArquivo(file){
-  if(/\.txt$/i.test(file.name)) return await file.text();
+/* ---- zip: lê o índice e tira só o que precisa (conversa, fotos e PDFs), sem carregar o resto ---- */
+async function abrirZip(file){
   var fim=new DataView(await file.slice(Math.max(0,file.size-70000)).arrayBuffer()), p=-1;
   for(var i=fim.byteLength-22;i>=0;i--){ if(fim.getUint32(i,true)===0x06054b50){p=i;break;} }
   if(p<0) throw new Error("Esse arquivo não parece um zip do WhatsApp.");
   var tam=fim.getUint32(p+12,true), ini=fim.getUint32(p+16,true);
-  var cd=new DataView(await file.slice(ini,ini+tam).arrayBuffer()), o=0, txt=[], midias=0, dec=new TextDecoder();
+  var cd=new DataView(await file.slice(ini,ini+tam).arrayBuffer()), o=0, ent={}, dec=new TextDecoder();
   while(o+46<=cd.byteLength && cd.getUint32(o,true)===0x02014b50){
-    var met=cd.getUint16(o+10,true), comp=cd.getUint32(o+20,true), nl=cd.getUint16(o+28,true), xl=cd.getUint16(o+30,true), cl=cd.getUint16(o+32,true), off=cd.getUint32(o+42,true);
+    var met=cd.getUint16(o+10,true), comp=cd.getUint32(o+20,true), orig=cd.getUint32(o+24,true), nl=cd.getUint16(o+28,true), xl=cd.getUint16(o+30,true), cl=cd.getUint16(o+32,true), off=cd.getUint32(o+42,true);
     var nome=dec.decode(new Uint8Array(cd.buffer,cd.byteOffset+o+46,nl));
-    if(/\.txt$/i.test(nome)) txt.push({nome:nome,met:met,comp:comp,off:off}); else midias++;
+    ent[nome.split("/").pop()]={nome:nome,met:met,comp:comp,orig:orig,off:off};
     o+=46+nl+xl+cl;
   }
-  if(!txt.length) throw new Error("Não achei a conversa (_chat.txt) dentro do zip.");
-  txt.sort(function(a,b){return b.comp-a.comp;}); var t=txt[0];
-  var lh=new DataView(await file.slice(t.off,t.off+30).arrayBuffer()), d0=t.off+30+lh.getUint16(26,true)+lh.getUint16(28,true);
-  var blob=file.slice(d0,d0+t.comp), out;
-  if(t.met===0) out=await blob.text();
-  else if(t.met===8){ if(!window.DecompressionStream) throw new Error("Este navegador não abre zip. Atualize o iPhone ou envie o _chat.txt."); out=await new Response(blob.stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); }
-  else throw new Error("Zip com compressão que não conheço.");
-  textoDoArquivo.midias=midias; return out;
+  async function ler(e){
+    var lh=new DataView(await file.slice(e.off,e.off+30).arrayBuffer()), d0=e.off+30+lh.getUint16(26,true)+lh.getUint16(28,true), b=file.slice(d0,d0+e.comp);
+    if(e.met===0) return b;
+    if(e.met===8){ if(!window.DecompressionStream) throw new Error("Este navegador não abre zip. Atualize o iPhone ou envie o _chat.txt."); return await new Response(b.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob(); }
+    throw new Error("Zip com compressão que não conheço.");
+  }
+  return {ent:ent, ler:ler};
+}
+async function abrirArquivo(file){
+  if(/\.txt$/i.test(file.name)) return {txt:await file.text(), zip:null};
+  var z=await abrirZip(file), txts=Object.keys(z.ent).filter(function(k){return /\.txt$/i.test(k);}).map(function(k){return z.ent[k];});
+  if(!txts.length) throw new Error("Não achei a conversa (_chat.txt) dentro do zip.");
+  txts.sort(function(a,b){return b.orig-a.orig;});
+  return {txt:await (await z.ler(txts[0])).text(), zip:z};
 }
 
-/* ---- conversa do WhatsApp -> mensagens com data ---- */
+/* ---- conversa do WhatsApp -> mensagens com data, texto e anexos ---- */
+var RE=/^\u200e?\[?(\d{1,2})\/(\d{1,2})\/(\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::\d{2})?(?:\s?[AP]M)?\]?\s?(?:-\s)?([^:]{1,60}):\s?/;
+var ANEXO_IOS=/<(?:anexado|attached):\s*([^>]+?)\s*>/gi;
+var ANEXO_AND=/^\s*([^\n]+?\.(?:jpe?g|png|webp|gif|pdf|opus|m4a|mp3|aac|ogg|wav|mp4|mov|3gp|vcf|docx?|xlsx?))\s*\((?:arquivo anexado|file attached)\)/gim;
+var OCULTO=/^(imagem ocultada|<?m[ií]dia oculta>?|image omitted|audio omitted|video omitted|figurinha omitida|sticker omitted|documento omitido|document omitted|gif omitido)/i;
+var SISTEMA=/criptografia de ponta a ponta|end-to-end encrypted|criou (o )?grupo|created group|mudou (a descrição|o nome|a imagem)|changed (the )?(group|subject|description)|mensagem apagada|message was deleted/i;
 function mensagens(txt){
-  var re=/^‎?\[?(\d{1,2})\/(\d{1,2})\/(\d{2,4}),?\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s?[AP]M)?\]?\s?(?:-\s)?([^:]{1,60}):\s?/, ms=[], at=null;
-  txt.replace(/\r/g,"").split("\n").forEach(function(l){ var m=l.match(re);
-    if(m){ var a=+m[3]; if(a<100)a+=2000; at={d:new Date(a,+m[2]-1,+m[1]),t:l.slice(m[0].length)}; ms.push(at); }
-    else if(at) at.t+="\n"+l; });
-  return ms.filter(function(m){ return m.t.replace(/‎/g,"").trim().length>30 && !/^<?(anexado|attached|imagem ocultada|m[ií]dia oculta|image omitted|audio omitted|figurinha omitida|sticker omitted)/i.test(m.t.replace(/‎/g,"").trim()); });
+  var ms=[], at=null;
+  txt.replace(/\r/g,"").split("\n").forEach(function(l){ var m=l.match(RE);
+    if(m){ var a=+m[3]; if(a<100)a+=2000; at={d:new Date(a,+m[2]-1,+m[1],+m[4],+m[5]),bruto:l.slice(m[0].length)}; ms.push(at); }
+    else if(at) at.bruto+="\n"+l; });
+  ms.forEach(function(m,i){
+    var t=m.bruto.replace(/[\u200e\u200f]/g,""), anexos=[];
+    t=t.replace(ANEXO_IOS,function(_,nome){anexos.push(nome.trim());return " ";}).replace(ANEXO_AND,function(_,nome){anexos.push(nome.trim());return " ";}).trim();
+    if(OCULTO.test(t)||SISTEMA.test(t)) t="";
+    m.i=i; m.texto=t; m.anexos=anexos; delete m.bruto;
+  });
+  return ms;
 }
-function pedacos(ms){
-  var P=[], at="", f2=function(n){return (n<10?"0":"")+n;};
-  ms.forEach(function(m){ var cab="### MENSAGEM "+f2(m.d.getDate())+"/"+f2(m.d.getMonth()+1)+"/"+m.d.getFullYear()+"\n", corpo=m.t;
-    var topo=m.t.slice(0,300), primeira=true;
-    while(corpo.length){ var parte=corpo.slice(0,9000); if(corpo.length>9000){ var k=parte.lastIndexOf("\n"); if(k>4000) parte=parte.slice(0,k); } corpo=corpo.slice(parte.length);
-      if(at.length+parte.length+cab.length>10000 && at){ P.push(at); at=""; } at+=cab+(primeira?"":"(continuação da lista que começa assim: "+topo+" …)\n")+parte+"\n\n"; primeira=false; } });
-  if(at) P.push(at); return P;
+function partes(t){ var P=[], resto=t; while(resto.length){ var p=resto.slice(0,9000); if(resto.length>9000){ var k=p.lastIndexOf("\n"); if(k>3000) p=p.slice(0,k); } P.push(p); resto=resto.slice(p.length); } return P; }
+function mesmoDia(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
+/* cada mensagem vira uma "unidade" de leitura; a anterior, se curta, vai junto só pra identificar a loja */
+function unidades(ms,lim,comFotos,zip){
+  var U=[], cont={fotos:0,pdfs:0,audios:0,videos:0,semArquivo:0};
+  ms.forEach(function(m,idx){
+    if(m.d<lim) return;
+    var prev=idx>0?ms[idx-1]:null, ctx=(prev&&prev.texto&&prev.texto.length<=300&&mesmoDia(prev.d,m.d))?prev.texto:"", quando=fmtData(m.d), comArquivo=false;
+    m.anexos.forEach(function(nome,j){
+      var base=nome.split("/").pop(), ext=(base.split(".").pop()||"").toLowerCase();
+      var tipo=/^(jpe?g|png)$/.test(ext)?"foto":ext==="pdf"?"pdf":/^(opus|m4a|mp3|aac|ogg|wav)$/.test(ext)?"audio":/^(mp4|mov|3gp)$/.test(ext)?"video":"";
+      if(tipo==="audio"){cont.audios++;return;} if(tipo==="video"){cont.videos++;return;} if(!tipo) return;
+      if(tipo==="foto") cont.fotos++; else cont.pdfs++;
+      if(!comFotos) return;
+      var e=zip&&zip.ent[base]; if(!e){cont.semArquivo++;return;}
+      comArquivo=true;
+      U.push({tipo:tipo,msg:idx,parte:10+j,quando:quando,nome:base,tam:e.orig,legenda:j===0?m.texto:"",ctx:ctx});
+    });
+    if(!comArquivo&&m.texto&&m.texto.length>30){
+      partes(m.texto).forEach(function(p,j){ U.push({tipo:"texto",msg:idx,parte:j,quando:quando,texto:p,ctx:j===0?ctx:("(continuação da lista que começa assim: "+m.texto.slice(0,300)+" …)")}); });
+    }
+  });
+  return {U:U,cont:cont};
 }
+async function idDe(u){
+  var s=u.tipo==="texto"?["t",u.quando,u.ctx,u.texto].join("\u0001"):[u.tipo,u.nome,u.tam,u.legenda].join("\u0001");
+  var h=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));
+  var x=""; for(var i=0;i<12;i++) x+=(h[i]<16?"0":"")+h[i].toString(16); return x;
+}
+
+/* ---- leituras já feitas ficam guardadas neste aparelho por 12 dias: a IA só lê o que é novo ---- */
+var CACHE=LS.get(K_CACHE)||{};
+function salvarCache(){
+  var lim=Date.now()-12*864e5; Object.keys(CACHE).forEach(function(k){ if(!CACHE[k]||CACHE[k].t<lim) delete CACHE[k]; });
+  if(!LS.set(K_CACHE,CACHE)){ var ks=Object.keys(CACHE).sort(function(a,b){return CACHE[a].t-CACHE[b].t;}); ks.slice(0,Math.ceil(ks.length/2)).forEach(function(k){delete CACHE[k];}); LS.set(K_CACHE,CACHE); }
+}
+
+/* ---- fotos: lista comprida vira faixas legíveis; foto comum é reduzida ---- */
+function b64(blob){ return new Promise(function(ok,erro){ var fr=new FileReader(); fr.onload=function(){ var s=String(fr.result); ok(s.slice(s.indexOf(",")+1)); }; fr.onerror=function(){erro(fr.error);}; fr.readAsDataURL(blob); }); }
+async function imagemDe(blob){
+  try{ return await createImageBitmap(blob); }catch(e){
+    return await new Promise(function(ok,erro){ var u=URL.createObjectURL(blob), i=new Image(); i.onload=function(){ok(i);}; i.onerror=function(){erro(new Error("Foto ilegível."));}; i.src=u; });
+  }
+}
+async function prepararFoto(blob){
+  var img=await imagemDe(blob), w=img.width, h=img.height, cortes=[];
+  if(h/w>1.6){ var esc=Math.min(1,1100/w), W=Math.round(w*esc), Hh=Math.round(h*esc);
+    for(var y=0;cortes.length<8;y+=1340){ var alt=Math.min(1400,Hh-y); cortes.push({sy:y/esc,sh:alt/esc,W:W,H:alt}); if(y+alt>=Hh) break; } }
+  else { var e2=Math.min(1,1400/Math.max(w,h)); cortes.push({sy:0,sh:h,W:Math.round(w*e2),H:Math.round(h*e2)}); }
+  var out=[];
+  for(var k=0;k<cortes.length;k++){ var c=cortes[k], cv=document.createElement("canvas"); cv.width=c.W; cv.height=c.H; var g=cv.getContext("2d");
+    g.fillStyle="#fff"; g.fillRect(0,0,c.W,c.H); g.drawImage(img,0,c.sy,w,c.sh,0,0,c.W,c.H);
+    var bl=await new Promise(function(ok){cv.toBlob(ok,"image/jpeg",0.85);}); out.push({tipo:"imagem",mime:"image/jpeg",dados:await b64(bl)}); }
+  return out;
+}
+
+/* ---- conversa com o robô ---- */
 async function chama(rota,corpo,senha){
   var r=await fetch(API+rota,{method:"POST",headers:{"content-type":"application/json","x-senha":senha},body:JSON.stringify(corpo)});
-  var j=await r.json().catch(function(){return {};}); if(!r.ok) throw new Error(j.erro||("erro "+r.status)); return j;
+  var j=await r.json().catch(function(){return {};});
+  if(!r.ok){ var e=new Error(j.erro||("erro "+r.status)); e.denovo=!!j.tentarDeNovo; throw e; }
+  return j;
 }
-/* leitura em fluxo: o robô vai mandando o texto conforme o Claude escreve, pra conexão não cair por tempo */
-async function lerParte(texto,senha,aoAndar){
-  var r=await fetch(API+"/ler",{method:"POST",headers:{"content-type":"application/json","x-senha":senha},body:JSON.stringify({texto:texto})});
-  if(!r.ok){ var j=await r.json().catch(function(){return {};}); throw new Error(j.erro||("erro "+r.status)); }
-  var tudo="";
-  if(r.body&&r.body.getReader){ var rd=r.body.getReader(), dec=new TextDecoder();
-    for(;;){ var x=await rd.read(); if(x.done)break; tudo+=dec.decode(x.value,{stream:true}); if(aoAndar)aoAndar(tudo.split("\n").length-2); } }
-  else tudo=await r.text();
-  var fim=tudo.lastIndexOf("\n#FIM "); if(fim<0) throw new Error("A leitura parou no meio. Toque em Ler listas de novo.");
-  var inf={}; try{ inf=JSON.parse(tudo.slice(fim+6)); }catch(e){}
-  if(inf.erro) throw new Error("IA: "+inf.erro);
-  var of=[], cab=null; tudo.slice(0,fim).split("\n").forEach(function(l){ l=l.trim(); if(!l||l.charAt(0)==="#")return;
+function linhasParaOfertas(texto){
+  var of=[], cab=null;
+  texto.split("\n").forEach(function(l){ l=l.trim(); if(!l||l.charAt(0)==="#")return;
     var p=l.split("|").map(function(s){return s.trim();});
-    if(l.charAt(0)==="@"){ p[0]=p[0].slice(1).trim(); cab=(p.length>=2&&/^\d{1,2}\/\d{1,2}$/.test(p[1]))?{f:p[0],d:p[1],c:(p[2]||"N").toUpperCase().charAt(0)}:null; return; }
-    if(p.length>=8){ cab={f:p[0],d:p[1],c:(p[2]||"N").toUpperCase().charAt(0)}; p=p.slice(3); }
-    if(p.length<5||!cab||!/^\d{1,2}\/\d{1,2}$/.test(cab.d))return;
-    var custo=parseInt(String(p[4]).replace(/\D/g,""),10); if(!custo)return;
-    (p[3]?p[3].split(","):[""]).forEach(function(cor){ of.push({f:cab.f,d:cab.d,c:cab.c,cat:p[0],m:p[1],cap:p[2],cor:cor.trim(),custo:custo}); }); });
-  return {ofertas:of,uso:inf.uso||null,cortado:!!inf.cortado};
+    if(l.charAt(0)==="@"){ cab={f:p[0].slice(1).trim()||"Loja?",c:(p[2]||"N").toUpperCase().charAt(0)}; return; }
+    if(p.length>=8){ cab={f:p[0],c:(p[2]||"N").toUpperCase().charAt(0)}; p=p.slice(3); }
+    if(p.length<5||!cab) return;
+    var custo=parseInt(String(p[4]).replace(/\D/g,""),10); if(!custo) return;
+    (p[3]?p[3].split(","):[""]).forEach(function(cor){ of.push([cab.f,cab.c,p[0],p[1],p[2],cor.trim(),custo]); });
+  });
+  return of;
 }
-var hojeISO=function(){ var p=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); return p; };
+var ZIP=null;
+async function lerUnidade(u,senha){
+  var corpo={texto:u.tipo==="texto"?u.texto:(u.legenda||""),ctx:u.ctx||"",data:u.quando};
+  if(u.tipo==="foto") corpo.arquivos=await prepararFoto(await ZIP.ler(ZIP.ent[u.nome]));
+  else if(u.tipo==="pdf"){ var pb=await ZIP.ler(ZIP.ent[u.nome]); if(pb.size>9e6) return {of:[],uso:{}}; corpo.arquivos=[{tipo:"pdf",mime:"application/pdf",dados:await b64(pb)}]; }
+  var r=await fetch(API+"/ler",{method:"POST",headers:{"content-type":"application/json","x-senha":senha},body:JSON.stringify(corpo)});
+  if(!r.ok){ var j=await r.json().catch(function(){return {};}); var e=new Error(j.erro||("erro "+r.status)); e.denovo=!!j.tentarDeNovo||r.status===429||r.status===503; throw e; }
+  var tudo="";
+  if(r.body&&r.body.getReader){ var rd=r.body.getReader(), dec=new TextDecoder(); for(;;){ var x=await rd.read(); if(x.done)break; tudo+=dec.decode(x.value,{stream:true}); } }
+  else tudo=await r.text();
+  var fim=tudo.lastIndexOf("\n#FIM "); if(fim<0){ var e2=new Error("A leitura parou no meio."); e2.denovo=true; throw e2; }
+  var inf={}; try{ inf=JSON.parse(tudo.slice(fim+6)); }catch(e){}
+  if(inf.erro){ var e3=new Error("IA: "+inf.erro); e3.denovo=/overload|rate|529|429|tempo/i.test(inf.erro); throw e3; }
+  return {of:linhasParaOfertas(tudo.slice(0,fim)),uso:inf.uso||{},cortado:!!inf.cortado};
+}
+async function emFila(itens,n,fn){ var i=0; async function trab(){ while(i<itens.length){ var it=itens[i++]; await fn(it); } } var ts=[]; for(var k=0;k<Math.min(n,itens.length);k++) ts.push(trab()); await Promise.all(ts); }
 
 $("f").addEventListener("submit",async function(ev){
   ev.preventDefault(); var st=$("st"), pg=$("pg"), bt=$("ir"), senha=$("senha").value, file=$("zip").files[0]; if(!file) return;
-  bt.disabled=true; st.className="mu"; $("res").hidden=true;
+  bt.disabled=true; st.className="mu"; var t0=Date.now();
   try{
-    st.textContent="Abrindo o arquivo…"; var txt=await textoDoArquivo(file), ms=mensagens(txt);
-    var hoje=hojeISO(), lim=new Date(hoje+"T00:00:00"); lim.setDate(lim.getDate()-(dias-1));
-    var usa=ms.filter(function(m){return m.d>=lim;});
-    if(!usa.length) throw new Error("Não há mensagem de lista nos últimos "+dias+" dia(s). A última mensagem do arquivo é de "+(ms.length?ms[ms.length-1].d.toLocaleDateString("pt-BR"):"data desconhecida")+".");
-    var P=pedacos(usa), of=[], tin=0, tout=0, tcache=0, cortes=0; pg.hidden=false; pg.max=P.length+1; pg.value=0;
-    await chama("/ok",{},senha);
-    for(var i=0;i<P.length;i++){ st.textContent="Lendo as listas… parte "+(i+1)+" de "+P.length;
-      var j, rot="Lendo as listas… parte "+(i+1)+" de "+P.length, anda=function(n){ st.textContent=rot+(n>0?" · "+n+" ofertas":""); };
-      try{ j=await lerParte(P[i],senha,anda); }catch(e1){ if(/Senha|IA 4/.test(e1.message)) throw e1; st.textContent=rot+" · tentando de novo"; j=await lerParte(P[i],senha,anda); } of=of.concat(j.ofertas||[]); if(j.cortado)cortes++;
-      if(j.uso){ tin+=(j.uso.input_tokens||0); tout+=(j.uso.output_tokens||0); tcache+=(j.uso.cache_read_input_tokens||0); } pg.value=i+1; }
-    st.textContent="Fazendo as contas…"; var rel=await chama("/relatorio",{ofertas:of,hoje:hoje},senha); pg.value=P.length+1;
-    mostra(rel,{msgs:usa.length,partes:P.length,tin:tin,tout:tout,tcache:tcache,cortes:cortes,midias:textoDoArquivo.midias||0});
-    st.textContent="Pronto: "+rel.total+" ofertas em "+rel.listas.length+" lista(s)."; pg.hidden=true;
+    st.textContent="Conferindo a senha…";
+    var ok=await chama("/ok",{},senha);
+    if($("lembrar").checked) LS.set(K_SENHA,senha); else LS.del(K_SENHA);
+    $("senhacurta").hidden=!ok.senhaCurta;
+    st.textContent="Abrindo o arquivo…";
+    var a=await abrirArquivo(file); ZIP=a.zip;
+    var ms=mensagens(a.txt), hoje=hojeISO(), lim=new Date(+hoje.slice(0,4),+hoje.slice(5,7)-1,+hoje.slice(8,10)); lim.setDate(lim.getDate()-(dias-1));
+    var x=unidades(ms,lim,$("fotos").checked,ZIP), U=x.U;
+    if(!U.length) throw new Error("Não há lista nos últimos "+dias+" dia(s)."+(ms.length?" A última mensagem do arquivo é de "+fmtData(ms[ms.length-1].d)+".":""));
+    for(var i=0;i<U.length;i++) U[i].id=await idDe(U[i]);
+    var novas=U.filter(function(u){return !CACHE[u.id];});
+    var inf={msgs:U.length,novas:novas.length,cont:x.cont,tin:0,tout:0,tcache:0,cortes:0,falhas:0};
+    pg.hidden=false; pg.max=novas.length+1; pg.value=0;
+    var feitas=0, ofertas=0, parar=null;
+    var anda=function(){ st.textContent=novas.length?("Lendo "+Math.min(feitas+1,novas.length)+" de "+novas.length+" mensagens novas · "+ofertas+" ofertas"):"Nada novo: tudo já tinha sido lido."; };
+    anda();
+    await emFila(novas,2,async function(u){
+      for(var tent=1;!parar;tent++){
+        try{ var j=await lerUnidade(u,senha); CACHE[u.id]={t:Date.now(),of:j.of}; ofertas+=j.of.length; if(j.cortado) inf.cortes++;
+          inf.tin+=(j.uso.input_tokens||0)+(j.uso.cache_creation_input_tokens||0); inf.tout+=(j.uso.output_tokens||0); inf.tcache+=(j.uso.cache_read_input_tokens||0); break; }
+        catch(e){ if(/senha/i.test(e.message)){ parar=e; break; }
+          if(e.denovo&&tent<4){ st.textContent="IA ocupada, tentando de novo em "+(15*tent)+" s…"; await dorme(15000*tent); continue; }
+          inf.falhas++; inf.ultimaFalha=e.message; break; }
+      }
+      feitas++; pg.value=feitas; anda(); if(feitas%3===0) salvarCache();
+    });
+    salvarCache();
+    if(parar) throw parar;
+    var todas=[];
+    U.forEach(function(u){ var c=CACHE[u.id]; if(!c) return; c.of.forEach(function(o){ todas.push({f:o[0],c:o[1],cat:o[2],m:o[3],cap:o[4],cor:o[5],custo:o[6],d:u.quando.slice(0,5),s:u.msg*100+u.parte}); }); });
+    st.textContent="Fazendo as contas…";
+    var rel=await chama("/relatorio",{ofertas:todas,hoje:hoje},senha); pg.value=pg.max;
+    inf.segundos=Math.round((Date.now()-t0)/1000);
+    var pac={quando:Date.now(),hoje:hoje,rel:rel,inf:inf}; LS.set(K_ULT,pac);
+    mostra(pac,false);
+    st.textContent="Pronto: "+rel.total+" ofertas de "+rel.listas.length+" loja(s) em "+inf.segundos+" s."+(inf.falhas?" "+inf.falhas+" mensagem(ns) não foram lidas: rode de novo que ele tenta só elas.":"");
+    pg.hidden=true;
   }catch(e){ st.className="erro"; st.textContent=e.message||String(e); pg.hidden=true; }
   bt.disabled=false;
 });
 
-function mostra(r,inf){
+/* ---- tela de resultado ---- */
+var EMO={preto:"⚫",branco:"⚪",prata:"⚪",prateado:"⚪",estelar:"⚪",azul:"🔵",rosa:"🌸",verde:"🟢",bordo:"🍷",laranja:"🟠",dourado:"🟡",amarelo:"🟡",roxo:"🟣",lavanda:"🟣",natural:"⚪",meia:"⚫",cinza:"⚫",salvia:"🟢",ultramarino:"🔵",indigo:"🔵",blush:"🌸",citrus:"🟡",titanio:"⚪",deserto:"🟤"};
+var nz=function(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();};
+function emo(c){ var k=nz(c).split(" "); for(var i=0;i<k.length;i++){ if(EMO[k[i]]) return EMO[k[i]]; } return "▫️"; }
+function orcamento(p,sep){ var cores=(sep?[sep]:p.cores).map(function(c){return c.cor;}).filter(function(c){return c&&c!=="cor não informada";});
+  var pix=sep?sep.pix:p.pix, x12=sep?sep.x12:p.x12, L=["🍎 *MERCADO APPLE BRASIL*","","*"+p.modelo+(p.cap?" · "+p.cap:"")+"*"];
+  cores.forEach(function(c){ L.push(emo(c)+" "+c); });
+  L.push("","*"+R(pix)+" no Pix*","ou 12x de "+R2(x12),"",p.cond==="S"?"Seminovo · 🔋 Bateria com 85% ou mais":"Novo, lacrado · Garantia Apple","🚚 Prazo 2 a 6 dias úteis"); return L.join("\n"); }
+function quandoOf(o){ return o.dias>0?" ("+o.data+")":""; }
+function linha2(pai,esq,dir){ var k=el("div","cor"); k.appendChild(el("span",null,esq)); k.appendChild(el("span",null,dir)); pai.appendChild(k); }
+
+function mostra(pac,salvo){
+  var r=pac.rel, inf=pac.inf||{};
+  $("salvo").hidden=!salvo; if(salvo) $("salvo").textContent="Último resultado, de "+hora(pac.quando)+", guardado neste aparelho. Pra atualizar, escolha o zip novo e toque em Ler listas.";
   var A=$("avisos"); A.textContent="";
-  var velhas=r.listas.filter(function(l){return l.velha;});
-  velhas.forEach(function(l){ A.appendChild(el("div","av","Lista da "+l.loja+" é de "+l.data+" ("+l.dias+" dias). Ficou fora do menor custo: peça a lista nova.")); });
-  var quedas=r.fila.filter(function(f){return f.queda>0;});
-  quedas.forEach(function(f){ A.appendChild(el("div","av ok","Caiu: "+f.produto+" ("+f.cliente+") de "+R(f.anterior)+" para "+R(f.custo)+" na "+f.loja+" · "+R(f.queda)+" a menos.")); });
-  r.fila.filter(function(f){return f.subiu>0;}).forEach(function(f){ A.appendChild(el("div","av bad","Subiu: "+f.produto+" ("+f.cliente+") de "+R(f.anterior)+" para "+R(f.custo)+" na "+f.loja+".")); });
-  if(inf.cortes) A.appendChild(el("div","av bad","Uma parte da leitura foi cortada por tamanho: pode faltar oferta. Rode de novo escolhendo só hoje."));
-  if(!r.planilha) A.appendChild(el("div","av","Planilha Gestão ainda não ligada ao robô: a parte das vendas fechadas fica vazia."));
+  if(r.erroPlanilha) A.appendChild(el("div","av bad","Planilha: "+r.erroPlanilha));
+  else if(!r.planilha) A.appendChild(el("div","av","Planilha Gestão ainda não ligada ao robô: a parte das vendas fechadas fica vazia."));
+  r.listas.filter(function(l){return l.velha;}).forEach(function(l){ A.appendChild(el("div","av","Lista da "+l.loja+" é de "+l.data+" ("+l.dias+" dias). Ficou fora do menor custo: peça a lista nova.")); });
+  r.fila.filter(function(f){return f.queda>0;}).forEach(function(f){ A.appendChild(el("div","av ok","Caiu: "+f.produto+" ("+f.cliente+") de "+R(f.anterior)+" pra "+R(f.custo)+" na "+f.loja+", "+R(f.queda)+" a menos.")); });
+  r.fila.filter(function(f){return f.subiu>0;}).forEach(function(f){ A.appendChild(el("div","av bad","Subiu: "+f.produto+" ("+f.cliente+") de "+R(f.anterior)+" pra "+R(f.custo)+" na "+f.loja+".")); });
+  if(inf.cortes) A.appendChild(el("div","av bad","Uma lista muito comprida foi cortada na leitura: pode faltar oferta dela."));
+  if(inf.falhas) A.appendChild(el("div","av bad",inf.falhas+" mensagem(ns) não foram lidas ("+(inf.ultimaFalha||"erro")+"). Rode de novo: ele tenta só as que faltaram."));
 
   var F=$("fila"); F.textContent="";
   if(!r.fila.length) F.appendChild(el("p","mu",r.planilha?"Nenhuma venda fechada esperando compra.":"Sem dados da planilha."));
-  r.fila.forEach(function(f){ var d=el("div","p"), l=el("div","lin"); var b=el("b","t",f.produto); l.appendChild(b); l.appendChild(el("span","pix",f.achou?R(f.custo):"—")); d.appendChild(l);
-    var s=el("div","mu",f.cliente+(f.status?" · "+f.status:"")); d.appendChild(s);
+  r.fila.forEach(function(f){ var d=el("div","p"), l=el("div","lin");
+    l.appendChild(el("b","t",f.produto)); l.appendChild(el("span","pix",f.achou?R(f.custo):"—")); d.appendChild(l);
+    d.appendChild(el("div","mu",(f.ordem<99?f.ordem+"º da fila · ":"")+f.cliente));
     if(f.achou){ var x=el("div",null,f.loja+" · lista de "+f.data);
       if(f.queda>0) x.appendChild(el("span","tag q","caiu "+R(f.queda)));
       if(f.subiu>0) x.appendChild(el("span","tag s","subiu "+R(f.subiu)));
       if(f.recorde) x.appendChild(el("span","tag q","menor desde a venda"));
       d.appendChild(x);
-      if(f.previsto!=null) d.appendChild(el("div","mu","Previsto na venda "+R(f.previsto)+" · "+(f.vsPrevisto>=0?"ganho de "+R(f.vsPrevisto):"perda de "+R(-f.vsPrevisto))));
+      if(f.previsto!=null) d.appendChild(el("div","mu","Previsto na venda "+R(f.previsto)+" · "+(f.vsPrevisto>=0?"sobra "+R(f.vsPrevisto):"falta "+R(-f.vsPrevisto))));
       if(f.outras&&f.outras.length) d.appendChild(el("div","mu","Depois: "+f.outras.map(function(o){return o.loja+" "+R(o.custo);}).join(" · ")));
-      if(f.corIncerta) d.appendChild(el("div","mu","A lista não diz a cor: confirmar com a loja."));
-    } else d.appendChild(el("div","mu","Nenhuma lista de hoje traz esse produto nessa cor."));
+      if(f.corIncerta) d.appendChild(el("div","mu","A lista não diz a cor: confirme com a loja."));
+      else if(f.semCor) d.appendChild(el("div","mu","A venda não tem cor anotada: é o menor de qualquer cor."));
+    } else d.appendChild(el("div","mu","Nenhuma lista recente traz esse produto nessa cor e capacidade."));
     F.appendChild(d); });
 
-  var EMO={preto:"⚫",branco:"⚪",prata:"⚪",prateado:"⚪",estelar:"⚪",azul:"🔵",rosa:"🌸",verde:"🟢",bordo:"🍷",laranja:"🟠",dourado:"🟡",amarelo:"🟡",roxo:"🟣",lavanda:"🟣",natural:"⚪",meia:"⚫",cinza:"⚫",salvia:"🟢",ultramarino:"🔵",indigo:"🔵",blush:"🌸",citrus:"🟡",titanio:"⚪",deserto:"🟤"};
-  var nz=function(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g,"");};
-  function emo(c){ var k=nz(c).split(/[ -]/); for(var i=0;i<k.length;i++){ if(EMO[k[i]]) return EMO[k[i]]; } return "▫️"; }
-  function orcamento(p,sep){ var cores=(sep?[sep]:p.cores).map(function(c){return c.cor;}).filter(function(c){return c&&c!=="cor não informada";});
-    var pix=sep?sep.pix:p.pix, x12=sep?sep.x12:p.x12, L=["🍎 *MERCADO APPLE BRASIL*","","*"+p.modelo+(p.cap?" · "+p.cap:"")+"*"];
-    cores.forEach(function(c){ L.push(emo(c)+" "+c); });
-    L.push("","*"+R(pix)+" no Pix*","ou 12x de "+R2(x12),"",p.cond==="S"?"Seminovo · 🔋 Bateria com 85% ou mais":"Novo, lacrado · Garantia Apple","🚚 Prazo 2 a 6 dias úteis"); return L.join("\n"); }
-  var cats=[], C=$("cats"), B=$("busca"); C.textContent=""; B.value=""; r.produtos.forEach(function(p){ var k=p.cond==="S"?"Seminovos":p.cat; if(cats.indexOf(k)<0)cats.push(k); });
+  var O=$("onde"); O.textContent=""; $("ondewrap").hidden=!(r.ondeComprar&&r.ondeComprar.length);
+  (r.ondeComprar||[]).forEach(function(g){ var d=el("div","p"), l=el("div","lin");
+    l.appendChild(el("b","t",g.loja)); l.appendChild(el("span","pix",R(g.total))); d.appendChild(l);
+    g.itens.forEach(function(i){ linha2(d,(i.ordem<99?i.ordem+"º ":"")+i.cliente+" · "+i.produto,R(i.custo)); });
+    O.appendChild(d); });
+
+  cardGravar(pac);
+
+  var cats=[], C=$("cats"), B=$("busca"); C.textContent=""; B.value="";
+  r.produtos.forEach(function(p){ var k=p.cond==="S"?"Seminovos":p.cat; if(cats.indexOf(k)<0)cats.push(k); });
   var atual=cats[0];
   function cartao(p){ var d=el("div","p toca"), l=el("div","lin");
     l.appendChild(el("b","t",p.modelo+(p.cap?" · "+p.cap:"")+(p.cond==="S"?" · seminovo":""))); l.appendChild(el("span","pix",R(p.pix))); d.appendChild(l);
     d.appendChild(el("div","mu","Custo "+R(p.custoBase)+" · lucro "+R(p.lucro)+(p.fixo?" · preço fixo":"")));
-    p.cores.forEach(function(c){ var k=el("div","cor"); k.appendChild(el("span",null,c.cor+" · "+c.loja)); k.appendChild(el("span",null,R(c.custo))); d.appendChild(k); });
-    p.separadas.forEach(function(c){ var k=el("div","cor"); k.appendChild(el("span",null,c.cor+" · "+c.loja+" · à parte: Pix "+R(c.pix)+" · lucro "+R(c.lucro))); k.appendChild(el("span",null,R(c.custo))); d.appendChild(k); });
+    p.cores.forEach(function(c){ linha2(d,c.cor+" · "+c.loja+quandoOf(c),R(c.custo)); });
+    p.separadas.forEach(function(c){ linha2(d,c.cor+" · "+c.loja+quandoOf(c)+" · à parte: Pix "+R(c.pix)+" · lucro "+R(c.lucro),R(c.custo)); });
     var det=null; d.addEventListener("click",function(ev){ if(ev.target.closest(".det")) return; if(det){ det.remove(); det=null; return; }
-      det=el("div","det"); var blocos=[null].concat(p.separadas);
-      blocos.forEach(function(sp){ var t=orcamento(p,sp), pre=el("pre",null,t), b=el("button","sec","Copiar orçamento"+(sp?" · "+sp.cor:"")); b.type="button";
+      det=el("div","det");
+      [null].concat(p.separadas).forEach(function(sp){ var t=orcamento(p,sp), pre=el("pre",null,t), b=el("button","sec","Copiar orçamento"+(sp?" · "+sp.cor:"")); b.type="button";
         b.addEventListener("click",function(){ var ok=function(){ b.textContent="Copiado ✓"; setTimeout(function(){ b.textContent="Copiar orçamento"+(sp?" · "+sp.cor:""); },1800); };
           if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok,function(){ b.textContent="Segure o texto e copie"; }); else b.textContent="Segure o texto e copie"; });
         det.appendChild(pre); det.appendChild(b); });
@@ -232,16 +379,53 @@ function mostra(r,inf){
       var alvo=" "+nz(p.modelo+" "+p.cap+" "+(p.cond==="S"?"seminovo ":"")+p.cores.concat(p.separadas).map(function(c){return c.cor+" "+c.loja;}).join(" "))+" ";
       return q.every(function(w){ return alvo.indexOf(/^\d+$/.test(w)?" "+w:w)>=0; }); });
     lista.slice(0,80).forEach(function(p){ Pd.appendChild(cartao(p)); });
-    if(!lista.length) Pd.appendChild(el("p","mu",q.length?"Nada encontrado para essa busca.":"Nada nessa categoria."));
+    if(!lista.length) Pd.appendChild(el("p","mu",q.length?"Nada encontrado pra essa busca.":"Nada nessa categoria."));
     else if(lista.length>80) Pd.appendChild(el("p","mu","Mostrando 80 de "+lista.length+". Refine a busca.")); }
   cats.forEach(function(k){ var b=el("button","sec",k); b.type="button"; b.addEventListener("click",function(){atual=k;B.value="";pinta();}); C.appendChild(b); });
   B.oninput=pinta; pinta();
 
   var L=$("listas"); L.textContent="";
-  r.listas.forEach(function(l){ var k=el("div","cor"); var s=el("span",null,l.loja+(l.referencia?" (referência Paraguai)":"")); if(l.velha) s.appendChild(el("span","tag v",l.dias+" dias")); k.appendChild(s); k.appendChild(el("span",null,l.data+" · "+l.itens+" itens")); L.appendChild(k); });
-  $("rodape").textContent=inf.msgs+" mensagens lidas em "+inf.partes+" parte(s)"+(inf.midias?" · "+inf.midias+" fotos e áudios do zip não são lidos":"")+" · uso da API: "+(inf.tin+inf.tcache).toLocaleString("pt-BR")+" de entrada ("+inf.tcache.toLocaleString("pt-BR")+" em cache) e "+inf.tout.toLocaleString("pt-BR")+" de saída.";
+  r.listas.forEach(function(l){ var k=el("div","cor"), s=el("span",null,l.loja+(l.referencia?" (referência Paraguai)":"")); if(l.velha) s.appendChild(el("span","tag v",l.dias+" dias"));
+    k.appendChild(s); k.appendChild(el("span",null,l.data+" · "+l.itens+" itens")); L.appendChild(k); });
+  var c=inf.cont||{}, pedacos=[];
+  pedacos.push((inf.msgs||0)+" mensagens nos dias escolhidos ("+(inf.novas||0)+" lidas agora pela IA, "+((inf.msgs||0)-(inf.novas||0))+" já lidas antes)");
+  if(c.fotos||c.pdfs) pedacos.push(pl(c.fotos||0,"foto","fotos")+" e "+pl(c.pdfs||0,"PDF","PDFs")+(c.semArquivo?" ("+c.semArquivo+" sem o arquivo no zip)":""));
+  if(c.audios) pedacos.push(pl(c.audios,"áudio","áudios")+" (a IA não ouve áudio)");
+  if(inf.novas) pedacos.push("uso da API desta vez: "+(inf.tin+inf.tcache).toLocaleString("pt-BR")+" de entrada ("+inf.tcache.toLocaleString("pt-BR")+" em cache) e "+inf.tout.toLocaleString("pt-BR")+" de saída");
+  $("rodape").textContent=pedacos.join(" · ")+".";
   $("res").hidden=false;
 }
+
+function cardGravar(pac){
+  var r=pac.rel, P=r.plano, box=$("gravar"); box.textContent="";
+  if(r.erroPlanilha){ box.appendChild(el("p","mu","A planilha não respondeu, então não dá pra gravar agora.")); return; }
+  if(!P){ box.appendChild(el("p","mu",r.planilha?"Sem lista de hoje: nada pra gravar.":"Planilha não ligada ao robô.")); return; }
+  var total=P.carros.length+P.compras.length+P.precos.length;
+  if(!total){ box.appendChild(el("p","mu","Nenhum item da planilha apareceu nas listas de hoje.")); return; }
+  box.appendChild(el("p",null,"Com as listas de hoje ("+P.dd+"): "+pl(P.carros.length,"carro-chefe","carros-chefe")+", "+pl(P.compras.length,"venda fechada","vendas fechadas")+" e "+pl(P.precos.length,"item","itens")+" de Preços do dia."));
+  var det=el("details"); det.appendChild(el("summary",null,"Ver o que vai gravar"));
+  if(P.carros.length){ det.appendChild(el("p","mu","Carros-chefe · coluna "+P.dd)); P.carros.forEach(function(c){ linha2(det,c.item,R(c.valor)+" · "+c.loja); }); }
+  if(P.compras.length){ det.appendChild(el("p","mu","Compras · menor de hoje")); P.compras.forEach(function(c){ linha2(det,c.produto+" ("+c.cliente+")",R(c.valor)+" · "+c.fornecedor); }); }
+  if(P.precos.length){ det.appendChild(el("p","mu","Preços do dia")); P.precos.forEach(function(p){ linha2(det,p.item,R(p.menor)+" · "+p.lojas+" · Pix "+R(p.pix)); }); }
+  box.appendChild(det);
+  var b=el("button",null,"Gravar na planilha"), nota=el("p","mu"); b.type="button";
+  if(P.hoje!==hojeISO()){ b.disabled=true; nota.textContent="Esse resultado é de outro dia: leia o zip de hoje pra gravar."; }
+  else if(pac.gravado){ b.textContent="Gravar de novo"; nota.textContent="Gravado às "+pac.gravado.hora+": "+pac.gravado.resumo+"."; }
+  b.addEventListener("click",async function(){
+    var senha=$("senha").value; if(!senha){ nota.className="erro"; nota.textContent="Digite a senha do robô lá em cima."; return; }
+    b.disabled=true; b.textContent="Gravando…"; nota.className="mu"; nota.textContent="";
+    try{ var j=await chama("/gravar",{plano:P,hoje:P.hoje},senha); if(!j||j.erro) throw new Error((j&&j.erro)||"sem resposta");
+      var resumo=pl(j.carros,"carro-chefe","carros-chefe")+", "+pl(j.compras,"venda","vendas")+" e "+pl(j.precosNovos+j.precosAtualizados,"item","itens")+" em Preços do dia";
+      var d=new Date(); pac.gravado={hora:f2(d.getHours())+":"+f2(d.getMinutes()),resumo:resumo}; LS.set(K_ULT,pac);
+      b.textContent="Gravado ✓"; nota.textContent="Gravado: "+resumo+"."+(j.avisos&&j.avisos.length?" "+j.avisos.join(" "):"")+" O painel mostra na próxima atualização.";
+      setTimeout(function(){ b.disabled=false; b.textContent="Gravar de novo"; },4000);
+    }catch(e){ b.disabled=false; b.textContent="Gravar na planilha"; nota.className="erro"; nota.textContent="Não gravou: "+e.message; }
+  });
+  box.appendChild(b); box.appendChild(nota);
+}
+
+var ult=LS.get(K_ULT); if(ult&&ult.rel){ try{ mostra(ult,true); }catch(e){ LS.del(K_ULT); } }
+window.__listas={abrirArquivo:abrirArquivo,mensagens:mensagens,unidades:unidades,linhasParaOfertas:linhasParaOfertas,prepararFoto:prepararFoto,mostra:mostra,idDe:idDe};
 })();
 </script>
 </body>
