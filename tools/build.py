@@ -210,9 +210,22 @@ def compartilhamento(pagina, hoje=None):
     return pagina
 
 
+def foto_embaixo(pagina):
+    """No celular a foto do iPhone (com o selo de Natal) desce pra depois dos presentes.
+    O bloco é um só no index.src.html (entre FOTO:INICIO e FOTO:FIM); aqui ele é copiado pro
+    marcador <!--FOTOBAIXO--> e o CSS mostra a cópia de baixo no celular e a de cima no computador."""
+    import re
+    m = re.search(r"<!--FOTO:INICIO-->(.*?)<!--FOTO:FIM-->", pagina, flags=re.S)
+    if not m or pagina.count("<!--FOTOBAIXO-->") != 1:
+        raise SystemExit("build: marcadores da foto do topo (FOTO:INICIO, FOTO:FIM, FOTOBAIXO) não encontrados")
+    copia = m.group(1).replace(' fetchpriority="high"', ' loading="lazy"')
+    pagina = pagina.replace("<!--FOTOBAIXO-->", '<div class="secao fotoBaixo"><div class="mio">' + copia + "</div></div>")
+    return pagina.replace("<!--FOTO:INICIO-->", "").replace("<!--FOTO:FIM-->", "")
+
+
 def main():
     src = open(os.path.join(RAIZ, "tools", "index.src.html"), encoding="utf-8").read()
-    out = src.replace("<!--VITRINE-->", vitrine()).replace("<!--PRESENTES-->", presentes()).replace("<!--MODELOS-->", modelos()).replace("<!--IPADS-->", modelos(IPADS, "ipad", "Modelos de iPad"))
+    out = foto_embaixo(src).replace("<!--VITRINE-->", vitrine()).replace("<!--PRESENTES-->", presentes()).replace("<!--MODELOS-->", modelos()).replace("<!--IPADS-->", modelos(IPADS, "ipad", "Modelos de iPad"))
     out = out.replace('<script src="assets/app.js" defer></script><!--APPJS-->', f'<script src="{empacotar_js()}" defer></script>')
     out = enxugar_css(compartilhamento(out))
     open(os.path.join(RAIZ, "index.html"), "w", encoding="utf-8").write(out)

@@ -136,6 +136,10 @@ button{cursor:pointer;background:none;border:0}
 .heroLado{position:relative}
 .carimbo{position:absolute;right:-8px;top:-26px;width:34%;min-width:112px;max-width:160px;transform:rotate(8deg);filter:drop-shadow(0 12px 18px rgba(0,0,0,.45))}
 .carimbo img{width:100%;height:auto}
+/* No celular a foto do iPhone (com o selo) desce pra depois dos presentes; no computador fica ao lado do título.
+   O build copia o bloco da foto pro marcador FOTOBAIXO e aqui cada tela mostra só uma das duas. */
+@media(max-width:899.98px){.hero .heroLado{display:none}}
+@media(min-width:900px){.fotoBaixo{display:none}}
 @media(min-width:900px){.hero{padding:88px 0 96px}.hero .mio{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px}.hero h1{font-size:clamp(60px,7.2vw,80px)}.heroFoto{aspect-ratio:4/5;max-height:620px;border-radius:36px}}
 
 /* Seções */
@@ -458,13 +462,13 @@ html[data-tema="claro"] .temaBt .lua{display:block}
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pix ou até 21x</li>
         </ul>
       </div>
-      <div class="heroLado">
+      <!--FOTO:INICIO--><div class="heroLado">
       <div class="heroFoto">
         <picture><source type="image/webp" srcset="img/w/iphone-18-pro-480.webp 480w, img/w/iphone-18-pro-960.webp 571w" sizes="(min-width: 900px) 420px, 80vw"><img src="img/iphone-18-pro.jpg" alt="iPhone 18 Pro na cor Bordô, de frente e de costas" width="571" height="900" fetchpriority="high" decoding="async"></picture>
         <span class="legenda">iPhone 18 Pro, novo e lacrado</span>
       </div>
         <picture class="carimbo"><source type="image/webp" srcset="img/w/natal-selo-160.webp 160w, img/w/natal-selo-320.webp 320w" sizes="(min-width: 900px) 160px, 34vw"><img src="img/w/natal-selo-240.png" alt="Selo Feliz Natal 2026 da Mercado Apple, com o menino da loja vestido de Papai Noel" width="240" height="240" decoding="async"></picture>
-      </div>
+      </div><!--FOTO:FIM-->
     </div>
   </section>
 
@@ -477,6 +481,8 @@ html[data-tema="claro"] .temaBt .lua{display:block}
       </div>
     </div>
   </section>
+
+  <!--FOTOBAIXO-->
 
   <section class="secao" id="produtos">
     <div class="mio">
