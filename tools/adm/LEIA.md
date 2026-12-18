@@ -31,9 +31,17 @@ Dados e fontes em texto puro nunca entram no repositório: o script recusa pasta
 
 ## Robô diário (16/12/2026)
 
-`.github/workflows/painel.yml` roda todo dia às 6h23 de Brasília (e pelo botão Run workflow): `tools/adm/robo.mjs` busca as abas Vendas, Despesas, A receber e estoque, Orçamentos e Preços do dia no Apps Script "Robô das listas · Gestão da Loja" (só leitura, com chave) e remonta o painel com `--manter`. Sem IA.
+`.github/workflows/painel.yml` roda todo dia às 6h23 e às 17h47 de Brasília (e pelo botão Run workflow): `tools/adm/robo.mjs` busca as abas Vendas, Despesas, A receber e estoque, Orçamentos e Preços do dia no Apps Script "Robô das listas · Gestão da Loja" (só leitura, com chave) e remonta o painel com `--manter`. Sem IA.
 
 - Segredos do repositório: `SENHA_ADM` (senha do painel) e `GESTAO_URL` (endereço do Apps Script). Quem coloca é o Vila.
 - `--manter`: leitor sem arquivo novo fica com as linhas do painel que está no ar. É o caso dos quatro leitores do Controle de Dívidas (Reserva Pierre, aplicações, antigas e cotas), que o robô não alcança: esses só mudam quando uma conversa do Claude traz os dados e monta.
 - Se uma aba vier vazia ou a planilha recusar, o robô para sem alterar nada.
 - A barra de baixo e o atalho Listas ficam na `casca.html`.
+
+## Listas (robô das listas de fornecedor)
+
+- Página: `adm/listas/index.html`. Dentro do painel abre por cima (iframe `?embed=1`), sem pedir a senha do painel de novo.
+- Worker `robo-listas` (Cloudflare): segredos `ANTHROPIC_API_KEY` e `SENHA_LISTAS`, variável `GESTAO_URL`, travas `TRAVA_IP` (40 pedidos/min) e `TRAVA_ERRO` (5 senhas erradas/min). A chave que ele manda ao Apps Script sai da `ANTHROPIC_API_KEY`: trocar a `SENHA_LISTAS` não desliga a planilha.
+- A página guarda neste aparelho o que a IA já leu (12 dias) e o último resultado; num zip novo, só as mensagens novas vão pra IA.
+- "Gravar na planilha" (só com lista do dia): Carros-chefe (coluna do dia, menor do mês, variação), Compras · vendas fechadas (menor de hoje, fornecedor, coluna do dia, ganho/perda, menor desde a venda, melhor dia) e Preços do dia (uma linha por item rastreado nos últimos 14 dias).
+- Cópia do código do Worker no Drive: `robo-listas-worker.js`.
