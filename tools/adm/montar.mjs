@@ -140,7 +140,7 @@ async function montar() {
     "<button type='button' class='mab-bloquear' data-acao='sair'>Sair</button></div>", 'o botão Bloquear');
   conteudo = trocar(conteudo, /<p class='mab-sobre'>[^<]*<\/p>/, "<p class='mab-sobre' id='adm-retrato'>Painel de administração</p>", 'a linha do topo', true);
   conteudo = trocar(conteudo, /<p class='mab-rodape'>[\s\S]*?<\/p>/,
-    "<p class='mab-rodape'>Retrato cifrado das planilhas da loja. Pra atualizar, peça ao Claude.</p>", 'o rodapé', true);
+    "<p class='mab-rodape'>Retrato cifrado das planilhas da loja. Atualiza sozinho de manhã e no fim da tarde; o Fundo muda quando o Claude atualiza.</p>", 'o rodapé', true);
   conteudo = trocar(conteudo, /<li>Os números mudam sozinhos[\s\S]*?<\/li>/,
     '<li>Os números são um retrato das planilhas e mudam quando o painel é atualizado.</li>', 'a nota de atualização', true);
   const corte = ui.indexOf('// Acesso:');

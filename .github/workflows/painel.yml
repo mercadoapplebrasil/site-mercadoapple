@@ -3,6 +3,7 @@ name: Painel da loja (dados do dia)
 on:
   schedule:
     - cron: "23 9 * * *"   # 6h23 de Brasília, todo dia
+    - cron: "47 20 * * *"  # 17h47 de Brasília: pega o que foi gravado durante o dia
   workflow_dispatch:
 
 permissions:
