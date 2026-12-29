@@ -2,6 +2,7 @@
 """Gera /afiliados/ (produtos do Mercado Livre que a loja indica).
 
 A lista fica em tools/afiliados.json: nome, descricao (curta, opcional), foto (nome do arquivo em img/, opcional) e link.
+Sem link, o produto sai só com o botão "Pedir pela loja".
 Produto sem nome não entra na página. O visual (topo, menu, cores) vem do tools/index.src.html.
 Uso: python3 tools/afiliados.py                  gera afiliados/index.html
      python3 tools/afiliados.py --previa SAIDA   gera uma prévia em um arquivo só, com os produtos sem nome marcados
@@ -12,7 +13,7 @@ from urllib.parse import quote
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = "https://mercadoapplebrasil.com.br/afiliados/"
 TITULO = "Produtos indicados | Mercado Apple Brasil"
-DESC = "Produtos do Mercado Livre que a Mercado Apple Brasil indica. Peça pela loja e retire em Pirassununga, ou compre direto pelo link."
+DESC = "Acessórios que a Mercado Apple Brasil indica. Peça pela loja, no WhatsApp, e retire em Pirassununga."
 ZAP = "https://wa.me/5519998899974?text="
 CAIXA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.2v9.600L12 21l-8-4.200V7.200z"/><path d="M4 7.200l8 4.300 8-4.300M12 11.500V21"/></svg>'
 
@@ -22,7 +23,7 @@ CSS = """<style>
 .afiLista{display:grid;gap:18px;margin-top:32px;padding:0;list-style:none}
 @media(min-width:700px){.afiLista{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}}
 .afiItem{display:flex;flex-direction:column;border-radius:28px;overflow:hidden;background:var(--sup);box-shadow:inset 0 0 0 1px var(--linha)}
-.afiFoto{aspect-ratio:4/3;display:grid;place-items:center;background:#fff;color:#8a8a90}
+.afiFoto{aspect-ratio:4/3;display:grid;place-items:center;background:#f3f3f3;color:#8a8a90}
 .afiFoto svg{width:72px;height:72px}.afiFoto img{width:100%;height:100%;object-fit:contain;padding:16px}
 .afiTxt{display:flex;flex-direction:column;flex:1;padding:20px}
 .afiTxt h2{font-size:22px;line-height:1.2;letter-spacing:-.01em}
@@ -50,8 +51,8 @@ def item(p):
     return (f'<li class="afiItem"><div class="afiFoto">{foto}</div><div class="afiTxt"><h2>{e(nome)}</h2>'
             + (f"<p>{e(desc)}</p>" if desc else "") +
             f'<div class="afiAcoes"><a class="bt zap" href="{ZAP}{quote(msg)}" target="_blank" rel="noopener">Pedir pela loja</a>'
-            f'<a class="bt linha" href="{e(p["link"])}" target="_blank" rel="sponsored nofollow noopener">Comprar no Mercado Livre</a>'
-            '<small>Link de indicação</small></div></div></li>')
+            + (f'<a class="bt linha" href="{e(p["link"])}" target="_blank" rel="sponsored nofollow noopener">Comprar no Mercado Livre</a>'
+               '<small>Link de indicação</small>' if p["link"] else "") + '</div></div></li>')
 
 
 def pagina(previa=False):
@@ -68,7 +69,13 @@ def pagina(previa=False):
     csp = pega(r'<meta http-equiv="Content-Security-Policy"[^>]*>')
     icones = "\n".join(re.findall(r'<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>|<meta name="(?:apple-mobile|mobile-web)[^>]*>', src))
     topo, rodape, gaveta = (pega(r) for r in (r'<header class="topo">.*?</header>', r"<footer>.*?</footer>", r'<nav id="gaveta".*?</nav>'))
+    # a seção de presentes só existe no Natal
+    topo, gaveta = (re.sub(r'\s*<a href="#presentes">[^<]*</a>', "", x) for x in (topo, gaveta))
     fundo = pega(r'<div[^>]*id="mnFundo"[^>]*></div>')
+    temlink = any(p["link"] for p in prods)
+    sub = "Peça pela loja e retire em Pirassununga" + (", ou compre direto pelo link do Mercado Livre." if temlink else ".")
+    nota = ('<p class="afiNota">Se você comprar pelo link do Mercado Livre, a loja pode receber uma comissão. '
+            'Nesse caso, a venda, a entrega e a garantia são com o vendedor de lá.</p>') if temlink else ""
     lista = "".join(item(p) for p in prods)
     scripts = "".join(f'<script src="/{s}"></script>' for s in ("rld.js", "menu.js", "notificacoes.js", "extras.js?v=6"))
     return f"""<!DOCTYPE html>
@@ -99,13 +106,13 @@ def pagina(previa=False):
 <main id="conteudo">
 <section class="secao afi"><div class="mio">
 <h1>Produtos que a gente indica</h1>
-<p class="sub">Escolhidos no Mercado Livre. Peça pela loja e retire em Pirassununga, ou compre direto pelo link.</p>
+<p class="sub">{sub}</p>
 <ul class="afiLista">{lista}</ul>
 </div></section>
 <section class="secao"><div class="mio">
 <h2>Como pedir pela loja</h2>
 <ol class="afiPassos"><li>Toque em "Pedir pela loja" e mande a mensagem.</li><li>A gente responde com o preço, o prazo e a garantia do produto.</li><li>Quando chegar, você paga e retira na loja.</li></ol>
-<p class="afiNota">Se você comprar pelo link do Mercado Livre, a loja pode receber uma comissão. Nesse caso, a venda, a entrega e a garantia são com o vendedor de lá.</p>
+{nota}
 </div></section>
 </main>
 {raiz(rodape)}
@@ -127,9 +134,13 @@ def um_arquivo(p):
     return re.sub(r'href="/(?!/)', 'href="https://mercadoapplebrasil.com.br/', p)
 
 
+def gerar():
+    os.makedirs(os.path.join(RAIZ, "afiliados"), exist_ok=True)
+    open(os.path.join(RAIZ, "afiliados", "index.html"), "w", encoding="utf-8").write(pagina())
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--previa"]:
         open(sys.argv[2], "w", encoding="utf-8").write(um_arquivo(pagina(True)))
     else:
-        os.makedirs(os.path.join(RAIZ, "afiliados"), exist_ok=True)
-        open(os.path.join(RAIZ, "afiliados", "index.html"), "w", encoding="utf-8").write(pagina())
+        gerar()

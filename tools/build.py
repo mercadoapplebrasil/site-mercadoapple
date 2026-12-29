@@ -6,7 +6,7 @@ Troca o marcador <!--VITRINE--> pelos cards de produto, com as fotos em WebP
 Troca também <!--PRESENTES--> pelos cards de Natal (lista PRESENTES).
 Para mudar a vitrine, edite só a lista VITRINE abaixo e rode:  python3 tools/build.py
 """
-import html, json, os
+import html, json, os, sys
 from PIL import Image
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -238,7 +238,11 @@ def main():
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f'  <url><loc>https://mercadoapplebrasil.com.br/</loc><lastmod>{hoje}</lastmod></url>\n'
         f'  <url><loc>https://mercadoapplebrasil.com.br/privacidade/</loc><lastmod>{hoje}</lastmod></url>\n'
+        f'  <url><loc>https://mercadoapplebrasil.com.br/afiliados/</loc><lastmod>{hoje}</lastmod></url>\n'
         '</urlset>\n')
+    sys.path.insert(0, os.path.join(RAIZ, "tools"))
+    import afiliados
+    afiliados.gerar()
     print("index.html:", len(out.encode()), "bytes")
 
 

@@ -20,7 +20,7 @@ def ler(nome):
 
 pagina = ler("index.html")
 
-for nome in ("index.html", "404.html"):
+for nome in ("index.html", "404.html", "afiliados/index.html"):
     html = ler(nome)
     refs = set(re.findall(r'(?:src|href)="([^"#?]+)', html))
     for s in re.findall(r'srcset="([^"]+)"', html):
@@ -70,10 +70,11 @@ if "--sem-build" not in sys.argv:
     import build
     antes_js = sorted(f for f in os.listdir(os.path.join(RAIZ, "assets")) if f.startswith("app.") and f != "app.js")
     mapa = ler("sitemap.xml")
+    afi = ler("afiliados/index.html")
     build.main()
     open(os.path.join(RAIZ, "sitemap.xml"), "w", encoding="utf-8").write(mapa)  # conferir não mexe no lastmod
     depois_js = sorted(f for f in os.listdir(os.path.join(RAIZ, "assets")) if f.startswith("app.") and f != "app.js")
-    if ler("index.html") != pagina or antes_js != depois_js:
+    if ler("index.html") != pagina or ler("afiliados/index.html") != afi or antes_js != depois_js:
         erros.append("index.html está desatualizado: rode python3 tools/build.py e publique de novo")
 
 if erros:

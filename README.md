@@ -11,6 +11,10 @@ Site da Mercado Apple Brasil (mercadoapplebrasil.com.br), publicado pelo GitHub 
 
 Nunca edite o `index.html` nem o `assets/app.<hash>.js` na mão: o build escreve por cima.
 
+## Produtos indicados (/afiliados/)
+
+A lista fica em `tools/afiliados.json` (nome, descrição, foto em `img/` e link de indicação do Mercado Livre). O `tools/build.py` gera a página. Sem link, o produto sai só com o botão do WhatsApp.
+
 ## O que protege o site
 
 - O nome do JavaScript muda quando o conteúdo muda, então ninguém fica com versão velha em cache.
