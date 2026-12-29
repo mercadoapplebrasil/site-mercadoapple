@@ -95,7 +95,7 @@ def pagina(previa=False):
 <meta property="og:title" content="{TITULO}">
 <meta property="og:description" content="{DESC}">
 <meta property="og:url" content="{URL}">
-<meta property="og:image" content="https://mercadoapplebrasil.com.br/img/og.jpg">
+<meta property="og:image" content="https://mercadoapplebrasil.com.br/img/og-2.jpg">
 <meta name="twitter:card" content="summary_large_image">
 {estilos}
 {CSS}

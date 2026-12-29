@@ -194,7 +194,7 @@ OG_NATAL = ("🎄 Natal Mercado Apple · Presente Apple em Pirassununga",
             "img/og-natal-2.jpg")
 OG_NORMAL = ("Mercado Apple Brasil · Apple novo e lacrado em Pirassununga",
              "Monte seu orçamento de iPhone, iPad, Mac, Apple Watch ou AirPods e receba no WhatsApp.",
-             "img/og.jpg")
+             "img/og-2.jpg")
 
 
 def compartilhamento(pagina, hoje=None):
